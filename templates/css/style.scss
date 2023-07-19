@@ -1534,6 +1534,18 @@ input[type=range] {
 	}
 }
 
+fieldset{
+	border-top: var(--b-box);
+	margin: var(--xxl) calc(var(--w-page-border) * -1);
+	padding: 0 var(--w-page-border);
+
+	legend{
+		padding:0 var(--s);
+		margin:0 calc(var(--s) * -1);
+		@include text-bold;
+	}
+}
+
 .form-group{
 	align-items: flex-start; // Can't use baseline because of safari bug
 	display: grid;
@@ -1563,6 +1575,10 @@ input[type=range] {
 
 		> .checkbox:first-child{
 			padding-top:var(--xs)
+		}
+		.button{
+			--shadow-s: 0 0 0 0 transparent;
+			padding: var(--xs) var(--s);
 		}
 
 		&:not(.vertical) .checkbox + .checkbox{margin-left:var(--l)}

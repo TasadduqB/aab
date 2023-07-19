@@ -1,0 +1,254 @@
+{% extends "_layout.html" %}
+{% set metatitle = "Calculator test" %}
+{% set metadescription = "" %}
+
+{% block postHead %}
+	{{ super() }}
+	<meta name="robots" content="noindex">
+{% endblock %}
+
+{% block content %}
+	<h1>Tool test</h1>
+	<div class="article-body">
+
+<script src="https://unpkg.com/pdf-lib@1.11.0"></script>
+<pdf-generator :form-data="formData" class="anmeldung-form" {% if static|default %}static{% endif %}>
+{% raw %}
+	<template v-slot:header>
+		Anmeldung form
+	</template>
+	<template v-slot:form>
+		<template v-if="stage === 'start'">
+			<div class="form-group">
+				<label>New address</label>
+				<div class="input-group vertical">
+					<address-picker placeholder="Neue Straße 123, 12345 Berlin"></address-picker>
+					<label class="checkbox">
+						<input
+							type="checkbox"
+							v-model="newAddressIsOnlyAddress"
+							:name="uid('new-home-type')"
+							value="only">
+						This is my only address
+					</label>
+					<label class="checkbox" v-if="!newAddressIsOnlyAddress">
+						<input
+							type="radio"
+							v-model="newAddressType"
+							:name="uid('new-home-type')"
+							value="main">
+						It's my main address
+					</label>
+					<label class="checkbox" v-if="!newAddressIsOnlyAddress">
+						<input
+							type="radio"
+							v-model="newAddressType"
+							:name="uid('new-home-type')"
+							value="secondary">
+						It's a secondary address
+					</label>
+				</div>
+			</div>
+			<div class="form-group">
+				<label>Move-in date</label>
+				<div class="input-group">
+					<date-picker v-model="moveInDate"></date-picker>
+				</div>
+			</div>
+			<hr>
+			<div class="form-group">
+				<label>Previous address</label>
+				<div class="input-group vertical">
+					<address-picker v-model="oldAddress" placeholder="Alte Allee 123, 12345 Berlin"></address-picker>
+					<label class="checkbox">
+						<input type="checkbox" v-model="keepOldAddress">
+						Stay registered at the old address
+					</label>
+					<label class="checkbox" v-if="keepOldAddress">
+						<input type="checkbox" v-model="oldAddressIsMainAddress">
+						Keep the old address as the main address
+					</label>
+				</div>
+			</div>
+			<div class="form-group">
+				<label>Move-out date</label>
+				<div class="input-group">
+					<date-picker v-model="moveOutDate"></date-picker>
+				</div>
+			</div>
+		</template>
+
+		<template v-for="(person, index) in people" :key="person.id" v-if="stage === 'addPerson'">
+			<h2>
+				{{ person.firstName ? `${person.title} ${person.firstName} ${person.lastName}` : `Person #${index + 1}` }}
+			</h2>
+			<div class="form-group" v-if="person.showTitle">
+				<label>Title</label>
+				<div class="input-group">
+					<input type="text" v-model="person.title" class="title-input">
+				</div>
+			</div>
+			<div class="form-group">
+				<label>First name</label>
+				<div class="input-group">
+					<input type="text" v-model="person.firstName">
+				</div>
+			</div>
+			<div class="form-group">
+				<label>Last name</label>
+				<div class="input-group vertical">
+					<input type="text" v-model="person.lastName">
+				</div>
+			</div>
+			<div class="form-group" v-if="person.showBirthName">
+				<label>Birth name</label>
+				<div class="input-group">
+					<input type="text" v-model="person.birthName">
+				</div>
+			</div>
+			<div class="form-group" v-if="person.showArtistName">
+				<label>Artist name</label>
+				<div class="input-group">
+					<input type="text" v-model="person.artistName">
+				</div>
+			</div>
+			<div class="form-group" v-if="!(person.showTitle && person.showBirthName && person.showArtistName)">
+				<label>Other names</label>
+				<div class="input-group">
+					<button v-if="!person.showTitle" class="button" @click="person.showTitle = true">Add title</button>
+					<button v-if="!person.showBirthName" class="button" @click="person.showBirthName = true">Add birth name</button>
+					<button v-if="!person.showArtistName" class="button" @click="person.showArtistName = true">Add artist's name</button>
+				</div>
+			</div>
+			<div class="form-group">
+				<label>Date, place of birth</label>
+				<div class="input-group">
+					<date-picker
+					  v-model="person.dateOfBirth"
+					  autocomplete="bday"></date-picker>
+					<input type="text" placeholder="Berlin, Germany">
+				</div>
+			</div>
+			<div class="form-group">
+				<label>
+					Nationality
+				</label>
+				<input type="text"
+				  placeholder="Canada"
+				  :list="uid('countries')"
+				  v-model="person.nationality">
+			</div>
+			<div class="form-group">
+				<label>
+					Religion
+				</label>
+				<div class="input-group">
+					<select v-model="person.religion">
+						<option value="Evangelische Kirche">Evangelical Church</option>
+						<option value="Römisch-katholische Kirche">Roman Catholic Church</option>
+						<option value="Jüdische Gemeinde">Jewish Community</option>
+						<option value="Altkatholische Kirche">Old Catholic Church</option>
+						<option value="Freireligiöse Gemeinden">Free Religious communities</option>
+						<option disabled>──────────</option>
+						<option value="Sonstiges, nicht kirchensteuerpflichtig">Other</option>
+					</select>
+				</div>
+			</div>
+		</template>
+		<datalist :id="uid('countries')">
+			<option v-for="country in sortedCountryList" :key="country[0]" :value="country[1]"></option>
+		</datalist>
+	</template>
+	<template v-slot:buttons>
+		<button class="button" @click="stage = 'addPerson'">Add a person</button>
+	</template>
+{% endraw %}
+</pdf-generator>
+{% include '_js/constants.js' %}
+{% include '_js/vue.js' %}
+{% include '_js/vue/uniqueIdsMixin.js' %}
+{% include '_js/vue/date-picker.js' %}
+{% include '_js/vue/address-picker.js' %}
+{% include '_js/vue/pdf-generator.js' %}
+{% include '_js/vue/glossary.js' %}
+{% js %}
+  document.querySelectorAll('.anmeldung-form').forEach(
+	el => new Vue({
+	  el: el,
+	  mixins: [uniqueIdsMixin],
+	  data() {
+		return {
+		  stage: 'start',
+		  moveInDate: '',
+		  moveOutDate: '',
+		  newAddress: '',
+		  newAddressIsOnlyAddress: true,
+		  newAddressType: 'main',
+		  oldAddress: '',
+		  keepOldAddress: false,
+		  oldAddressIsMainAddress: false,
+		  people: [],
+		  sortedCountryList: Object.entries(countries).sort((a, b) => a[1].localeCompare(b[1])),
+		};
+	  },
+	  methods: {
+		addPerson(){
+		  this.people.push({
+			id: Math.floor(Math.random() * 10000),
+			title: '',
+			firstName: '',
+			lastName: '',
+			birthName: '',
+			artistName: '',
+			nationality: '',
+			religion: 'Sonstiges, nicht kirchensteuerpflichtig',
+			dateOfBirth: '',
+			birthPlace: '',
+			showTitle: false,
+			showBirthName: false,
+			showArtistName: false,
+		  })
+		},
+		dateFromString(str) {
+		  if(str.match(/\d\d\d\d-\d\d-\d\d/)){
+			const [year, month, day] = str.split('-').map(n => Number(n, 10));
+			return new Date(year, month - 1, day);
+		  }
+		  return null;
+		},
+		formattedDate(date, locale) {
+		  if(date) {
+			return (new Date(date)).toLocaleDateString(locale);
+		  }
+		  return '';
+		},
+	  },
+	  created() {
+		this.addPerson();
+	  },
+	  computed: {
+		formData() {
+		  const fieldValues = {
+			'Tag des EinzugsRow1': this.formattedDate(this.moveInDate, 'de-DE'),
+			'Tag des AuszugsRow1': this.formattedDate(this.moveOutDate, 'de-DE'),
+		  };
+
+		  if(this.people[0]){
+			fieldValues['Vornamen Rufnamen unterstreichen'] = this.people[0].firstName;
+			fieldValues['Geburtsname'] = this.people[0].birthName;
+			fieldValues['Tag Ort Land der Geburt'] = this.people[0].birthPlace;
+			fieldValues['Religionsgesellschaft'] = this.people[0].religion;
+			fieldValues['Staatsangehörigkeiten'] = this.people[0].nationality;
+		  }
+
+		  return fieldValues;
+		}
+	  }
+	})
+  );
+{% endjs %}
+
+
+
+	</div>
+{% endblock %}
