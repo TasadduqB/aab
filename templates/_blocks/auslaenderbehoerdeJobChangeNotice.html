@@ -158,9 +158,9 @@
 					<input type="radio" v-model="letterType" value="jobChange" :name="uid('letterType')"> I am changing jobs
 				</label>
 			</div>
+			<span class="input-instructions" v-if="letterType === 'jobChange'" name="job-switch-instructions">If you live in Berlin and you are changing jobs, use the <a class="input-instructions external-link"  href="https://service.berlin.de/dienstleistung/326856/en/" target="_blank">official online form.</a> Otherwise continue below.</span>
 		</div>
 		<div class="form-group">
-			<div v-if="letterType === 'jobChange'">Note: If you are changing jobs, you can also use the <a class="input-instructions external-link"  href="https://service.berlin.de/dienstleistung/326856/en/" target="_blank">official form</a>, which you can submit directly online.</div>
 			<label :for="uid('last-workday') + '-day'">Last day of work</label>
 			<div class="input-group">
 				<date-picker
