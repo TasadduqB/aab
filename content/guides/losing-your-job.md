@@ -89,13 +89,13 @@ Your employer can suggest a termination agreement (*Aufhebungsvertrag*). **If yo
 
 If you sign a termination agreement...[^19]
 
-- **You lose dismissal protection** (*Kündigungsschutz*)  
+- **You lose dismissal protection** (*Kündigungsschutz*)
     You can't sue your employer for firing you, because you agreed to leave. Your employer wants you to sign an *Aufhebungsvertrag* because it's safer for them.
-- **You can negotiate better severance pay** (*Abfindung*)  
+- **You can negotiate better severance pay** (*Abfindung*)
     Usually, severance pay depends on signing an *Aufhebungsvertrag*. This is the biggest benefit for you. You don't always need an *Aufhebungsvertrag*. You might get more severance pay if you wait to get fired, then sue your employer.[^44]
-- **There is no minimum [notice period](/glossary/Kündigungsfrist)**  
+- **There is no minimum [notice period](/glossary/Kündigungsfrist)**
     You can agree to leave sooner. This is good if you already found another job. If you leave early, you sometimes get less [unemployment benefits](/glossary/ALG%20I).[^45]
-- **You can lose 3 months of [unemployment benefits](/glossary/ALG%20I)**  
+- **You can lose 3 months of [unemployment benefits](/glossary/ALG%20I)**
     If you *choose* to leave, you can lose 3 months of unemployment benefits.[^24] It depends on what's in your *Aufhebungsvertrag*. - [How unemployment benefits work](/guides/unemployment-benefits)
 
 When you sign an *Aufhebungsvertrag*, you make a deal with your employer. You get more money, they get less problems. You can accept, refuse or negotiate this deal. Your employer can't force you to sign an *Aufhebungsvertrag*.[^20] If you are not sure, [get legal help](#need-help).
@@ -114,7 +114,7 @@ If you have a [residence permit](/glossary/Aufenthaltstitel), always tell the *[
 
 **If you change employers**, use the [online form](https://service.berlin.de/dienstleistung/326856/) to tell the *Ausländerbehörde*.[^39] You get a PDF confirmation.
 
-**If you lose your job**, use my letter generator to write the message. Use the [*Ausländerbehörde*'s contact form](/guides/immigration-office#use-the-contact-form) to send it to the [correct department](/guides/immigration-office#departments). Attach your [resignation letter](/glossary/Kündigungsschreiben) or termination notice. If you have a new job, also attach your new work contract.{{ fail_on('2025-06-15') }}
+**If you lose your job**, use my letter generator to write the message. Use the [*Ausländerbehörde*'s contact form](/guides/immigration-office#use-the-contact-form) to send it to the [correct department](/guides/immigration-office#departments). Attach your [resignation letter](/glossary/Kündigungsschreiben) or termination notice. If you have a new job, also attach your new work contract.{{ fail_on('2025-06-25') }}
 
 {% include "_blocks/auslaenderbehoerdeJobChangeNotice.html" %}
 
@@ -264,9 +264,9 @@ In some cases, your health insurance is free for 1 month after you lose your job
 
 Your [private health insurance](/glossary/private%20Krankenversicherung) becomes more expensive, because you employer stops paying half of it. The coverage stays the same.
 
-- **If you get [unemployment benefits](/glossary/ALG%20I)**  
+- **If you get [unemployment benefits](/glossary/ALG%20I)**
     You must switch to [public health insurance](/glossary/gesetzliche%20Krankenversicherung). The *[[Agentur für Arbeit]]* pays for your health insurance, so you are covered for free.[^1] In some cases, you can keep your private health insurance.[^2]
-- **If you don't get unemployment benefits**  
+- **If you don't get unemployment benefits**
     You keep your private health insurance.[^3] Your employer does not pay half of it. For example, if your private health insurance costs €500 per month, your employer paid €250, and you paid €250. If you lose your job, you pay €500 alone without help.
 
 **[Who gets unemployment benefits ➞](/guides/unemployment-benefits#who-can-get-unemployment-benefits)**

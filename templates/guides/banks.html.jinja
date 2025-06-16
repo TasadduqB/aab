@@ -23,7 +23,7 @@
             {% with entry=entry, showRelatedEntriesLink=related_collections|length %}
                 <div class="article-body">
                 {% with static=True %}
-                   {% include "_blocks/healthInsuranceCalculator.html" %}
+                   {% include "_blocks/auslaenderbehoerdeJobChangeNotice.html" %}
                 {% endwith %}
                 {% with static=True %}
                    {% include "_blocks/healthInsuranceQuestion.html" %}
@@ -49,7 +49,7 @@
             </aside>
         {% endif %}
     </main>
-    
+
     <div class="sidebar no-print" aria-hidden="true">
         {% with entry=entry, showScrollToTop=true, showRelatedEntriesLink=related_collections|length %}
             {% include '_blocks/tableOfContents.html' %}
