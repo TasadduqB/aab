@@ -1,10 +1,10 @@
 {% include '_js/constants.js' %}
 {% include '_js/health-insurance-calculator.js' %}
-{% include '_js/utils.js' %}
 {% include '_js/vue.js' %}
 {% include '_js/vue/age-input.js' %}
 {% include '_js/vue/collapsible.js' %}
 {% include '_js/vue/eur.js' %}
+{% include '_js/vue/gkv-cost-explanation.js' %}
 {% include '_js/vue/glossary.js' %}
 {% include '_js/vue/health-insurance-question.js' %}
 {% include '_js/vue/income-input.js' %}
@@ -29,6 +29,9 @@
 					yearlyIncome: userDefaults.yearlyIncome,
 					worksOver20HoursPerWeek: false,
 
+					isEUCitizen: false,
+					currentInsurance: null,
+
 					desiredService: null,
 
 					trackAs: 'Health insurance calculator',
@@ -44,70 +47,72 @@
 						newAddress: () => this.$refs.newAddressInput,
 						addPeople: () => this.$refs.firstNameInput[0],
 					},
-
-					formatPercent,
 					pflegeversicherung,
 					healthInsurance,
 				}
 			},
 			mounted(){
-				if(this.useMonthlyIncome){
-					this.inputIncome = this.monthlyIncome;
-				}
-				else{
-					this.inputIncome = this.yearlyIncome;
-				}
+				this.inputIncome = this.useMonthlyIncome ? this.monthlyIncome : this.yearlyIncome;
 			},
 			computed: {
 				isStudent() {
 					return occupations.isStudent(this.occupation);
 				},
-				result() {
-					return calculateHealthInsuranceContributions({
-						age: +this.age,
-						occupation: this.occupation,
-						isMarried: this.isMarried,
-						childrenCount: this.childrenCount,
-						hoursWorked: this.worksOver20HoursPerWeek ? 30 : 20,
-
-						// Clear the income when the income input is not visible
-						monthlyIncome: this.isUnemployed ? 0 : +this.monthlyIncome,
-					});
+				isUnemployed() {
+					return occupations.isUnemployed(this.occupation);
+				},
+				results() {
+					return getHealthInsuranceOptions(this.calculatorParams);
 				},
 				salaryOrIncome() {
 					return occupations.isEmployed(this.occupation) ? 'Salary' : 'Income';
 				},
-				tarifName() {
-					return {
-						employee: 'employee',
-						midijob: 'midijob',
-						selfEmployed: 'self-employed',
-						selfPay: this.flag('minijob') ? 'minijob' : 'self-pay',
-						student: 'student',
-						azubi: 'apprentice',
-					}[this.result.tarif];
-				},
 				monthlyIncome() {
 					return this.yearlyIncome / 12;
 				},
-				minTotal() {
-					return this.result.options.cheapest.total;
+				minPublicPrice() {
+					return this.results.public.options[0].total;
 				},
-				maxTotal() {
-					return this.result.options.mostExpensive.total;
+				maxPublicPrice() {
+					return this.results.public.options.at(-1).total;
 				},
-				baseContributionRate() {
-					return this.formatPercent(this.result.baseContribution.totalRate * 100);
+
+				askForCurrentInsurance(){
+					// Current insurance has no effect; public is the only option
+					return !( // Azubi
+							this.occupation === 'azubi'
+							&& this.monthlyIncome < healthInsurance.minFreiwilligMonthlyIncome
+						)
+						&& !( // Employee with medium income
+							this.occupation === 'employee'
+							&& this.monthlyIncome > taxes.maxMinijobIncome
+							&& this.monthlyIncome < healthInsurance.minFreiwilligMonthlyIncome
+						);
 				},
-				isUnemployed() {
-					return occupations.isUnemployed(this.occupation);
+
+				recommendedOption(){
+					return this.results.asList[0].id;
 				},
-				showFreeOptions(){
-					return this.flag('familienversicherung-parents')
-						|| this.flag('familienversicherung-spouse')
-						|| this.flag('alg-i-buergergeld')
-						|| this.flag('ehic');
+
+				showGuideLink(){
+					// If you're on this page, you're already reading about health insurance
+					return window.location.pathname !== '/guides/german-health-insurance';
 				},
+				ottonovaLink(){
+					return this.isStudent ? "/out/ottonova-students" : "/out/ottonova-expats";
+				},
+
+				intro(){
+					const optionsList = this.results.asList.map(r => r.id).filter(id => ['public', 'private', 'expat'].includes(id));
+					if(this.results.free.eligible && !this.results.public.eligible){
+						optionsList.unshift('public');
+					}
+					if(optionsList.length > 1){
+						const options = new Intl.ListFormat('en-US', {style: 'long', type: 'disjunction'}).format(optionsList);
+						return `You need <strong>${options} health insurance</strong>. Our expert can help you choose.`;
+					}
+				},
+
 				yourSponsorsHave() {
 					if(this.flag('familienversicherung-parents') && this.flag('familienversicherung-spouse')){
 						return 'your parents or your spouse have';
@@ -119,46 +124,271 @@
 						return 'your parents have';
 					}
 				},
-				contactFormValues() {
+				visaType(){
+					if(this.isStudent){
+						return 'student visa';
+					}
+					else if(occupations.isSelfEmployed(this.occupation)){
+						return 'freelance visa';
+					}
+					return 'visa';
+				},
+				calculatorParams() {
+					return {
+						age: +this.age,
+						childrenCount: this.childrenCount,
+						currentInsurance: this.currentInsurance,
+						hoursWorkedPerWeek: this.worksOver20HoursPerWeek ? 40 : 20,
+						isEUCitizen: this.isEUCitizen,
+						isMarried: this.isMarried,
+						occupation: this.occupation,
+
+						// Clear the income when the income input is not visible
+						monthlyIncome: this.isUnemployed ? 0 : +this.monthlyIncome,
+						sortByPrice: true,
+					}
+				},
+				contactFormParams() {
 					return {
 						age: this.occupation ? this.age : undefined,
-						income: (
-							!occupations.isUnemployed(this.occupation)
-							&& this.yearlyIncome
-						) ? this.yearlyIncome : undefined,
-						occupation: this.occupation ? this.occupation : undefined,
 						childrenCount: this.childrenCount,
+						currentInsurance: this.currentInsurance,
+						yearlyIncome: (this.yearlyIncome && !this.isUnemployed) ? this.yearlyIncome : undefined,
+						isEUCitizen: Boolean,
 						isMarried: this.isMarried,
+						occupation: this.occupation ? this.occupation : undefined,
+						worksOver20HoursPerWeek: this.worksOver20HoursPerWeek,
+
 						desiredService: this.desiredService ? this.desiredService : undefined,
 					}
-				}
+				},
+
+				/***************************************************
+				* Clarification for each option
+				***************************************************/
+
+				clarification(){
+					if(this.occupation === 'azubi'){
+						return this.azubiClarification;
+					}
+					else if(this.isStudent){
+						return this.studentClarification;
+					}
+					else if(occupations.isSelfEmployed(this.occupation)){
+						return this.selfEmployedClarification;
+					}
+					else if(occupations.isEmployed(this.occupation)){
+						return this.employeeClarification;
+					}
+					else if(this.isUnemployed){
+						return this.unemployedClarification;
+					}
+					return {};
+				},
+
+				azubiClarification(){
+					const output = {};
+
+					if(this.flag('public-tariff-azubiFree')){
+						output.public = `You get free health insurance, because you earn less than ${this.eur(healthInsurance.azubiFreibetrag)} per month. ${this.publicCost}`;
+					}
+					else if(!this.flag('private')){
+						output.public = `Public health insurance is <strong>your only option</strong>. ${this.publicCost}`
+					}
+
+					if(this.childrenCount > 0){
+						output.public += ' ' + this.familienversicherung;
+					}
+
+					// You could have private if your Azubi income is really high, but it's unlikely to happen and not worth explaining
+					return output;
+				},
+				employeeClarification(){
+					const output = {};
+					if(this.flag('public-minijob')){
+						output.public = this.publicCost;
+						if(this.results.expat.eligible){
+							output.public = "It's more expensive, but you get <strong>better coverage</strong>. " + output.public;
+							output.expat = "It's cheaper, but <strong>the coverage is not great</strong>.";
+						}
+						output.private = "Your income is too low for private health insurance. Most insurers will reject you.";
+					}
+					else if(this.results.private.eligible){
+						if(this.childrenCount > 2){
+							output.public = `Public health insurance is <strong>cheaper</strong>. ${this.publicCost}`;
+							output.private = 'Choose private health insurance to get <strong>better coverage</strong> and faster doctor appointments for your family.'
+						}
+						else if(this.age <= 35){
+							output.private = "It can be <strong>better and cheaper</strong> than public, because you are young and well-paid.";
+							output.public = "This is a <strong>safer choice</strong>, because the cost is proportional to your income.";
+						}
+						else if(this.age >= 45){
+							output.public = "This is usually the <strong>cheapest option</strong>, because you are over 45 years old."
+							output.private = "It's usually more expensive, but you can get <strong>better coverage</strong> and faster doctor appointments."
+						}
+						else{
+							output.private = "With private health insurance, you can get <strong>better coverage</strong> and faster doctor appointments."
+						}
+					}
+					else{
+						output.public = `Public health insurance is <strong>your only option</strong>. ${this.publicCost}`;
+					}
+
+					if(this.childrenCount > 0){
+						output.public += ' ' + this.familienversicherung;
+					}
+
+					return output;
+				},
+				selfEmployedClarification(){
+					const output = {
+						expat: "This is the <strong>cheapest option</strong>, but the coverage is not great. It can be a really bad choice. Ask our expert before you choose this option."
+					};
+
+					if(this.age >= 45){
+						output.public = "This is usually the <strong>best option</strong> for people over 45 years old."
+						output.private = "It's usually more expensive, but you can get <strong>better coverage</strong> and faster doctor appointments."
+					}
+					else if(this.childrenCount > 2){
+						output.public = `This is the <strong>cheapest option</strong> for families. ${this.publicCost}`;
+						output.private = "It's usually more expensive, but you can get <strong>better coverage</strong> and faster doctor appointments for your family."
+					}
+					else{
+						output.public = "This is the <strong>safest choice</strong>, because the cost is proportional to your income.";
+
+						if(this.yearlyIncome >= 60000){
+							output.private = "It might be <strong>better and cheaper</strong> than public health insurance, because you have a high income.";
+							output.public = "If your income is unstable, this is the <strong>safest option</strong>, because the cost is proportional to your income."
+						}
+						else if(this.yearlyIncome >= 30000){							
+							output.private = "Choose private health insurance to get <strong>better coverage</strong> and faster doctor appointments."
+						}
+						else{
+							output.private = "Insurers might reject you because <strong>your income is too low</strong>."
+							if(this.results.expat.eligible){
+								output.private += " Expat health insurance might be your only option."
+							}
+							else if(this.results.public.eligible){
+								output.private += " Public health insurance is a safer option."
+							}
+						}
+					}
+
+					if(this.childrenCount > 0){
+						output.public += ' ' + this.familienversicherung;
+					}
+
+					return output;
+				},
+				studentClarification(){
+					const output = {
+						public: this.publicCost,
+					};
+
+					// Students under 30 years old
+					if(this.flag('public-tariff-student')){
+						if(this.results.free.eligible){
+							output.public = "If you can't get free health insurance, this is the <strong>best option</strong>. " + output.public;
+						}
+						else{
+							output.public = "This is the <strong>best option</strong> for students under 30 years old. " + output.public;
+						}
+
+						if(this.childrenCount > 0){
+							output.public += ' ' + this.familienversicherung;
+						}
+
+						output.expat = "It's cheaper, but <strong>the coverage is bad</strong>. Public health insurance is better.";
+						output.private = "It's more expensive, but you can get <strong>better coverage</strong> and faster doctor appointments.";
+					}
+					// Students over 30 years old
+					else if(this.flag('public-student-over-30')){
+						if(this.isEUCitizen){
+							// TODO: Private explanation for EU students over 30?
+						}
+						else{
+							if(this.results.free.eligible){
+								output.expat = "If you can't get free health insurance, this is the <strong>cheapest option</strong>, but the coverage is not great."
+							}
+							else{
+								output.expat = "This is the <strong>cheapest option</strong> for students over 30 years old, but the coverage is not great."
+								output.private = "It's more expensive, but you get <strong>much better coverage</strong>.";
+							}
+						}
+					}
+					else if(this.flag('public-not-werkstudent')){
+						if(this.worksOver20HoursPerWeek > 20){
+							output.public += " You work more than 20 hours per week, so you don't pay the cheaper student tariff.";
+						}
+						else{
+							output.public += " Your income is too high, so you don't pay the cheaper student tariff.";
+						}
+					}
+
+					return output;
+				},
+				unemployedClarification(){
+					const output = {};
+
+					if(this.results.free.eligible){
+						output.public = `This is the <strong>safest option</strong>.`;
+						output.expat = "This is the <strong>cheapest option</strong> for students over 30 years old, but the coverage is not great."
+						output.private = 'Insurers usually reject unemployed people, but you can keep your current private health insurance.'
+					}
+					else{
+						output.expat = "This is the <strong>cheapest option</strong>, but the coverage is not great. You can switch to public health insurance when you find a job.";
+						output.public = `If you can't get free health insurance, this is the <strong>safest option</strong>.`;
+					}
+
+					if(this.childrenCount > 0){
+						output.public += ' ' + this.familienversicherung;
+					}
+
+					return output;
+				},
+
+				familienversicherung(){
+					return `It covers your ${this.childrenCount === 1 ? 'child' : 'children'} for free.`;
+				},
+				publicCost(){
+					const minPrice = this.eur(this.minPublicPrice.personalContribution);
+					const maxPrice = this.eur(this.maxPublicPrice.personalContribution);
+					const priceRange = minPrice === maxPrice ? minPrice : `${minPrice} to ${maxPrice}`;
+					return `It costs ${priceRange} per month, depending on the insurer you choose.`;
+				},
 			},
 			methods: {
 				flag(flagName){
-					return this.result.flags.has(flagName);
+					return this.results.flags.has(flagName);
 				},
 				eur(num) {
 					return formatCurrency(num, false, '€', false);
 				},
+				optionPrice(type, id){
+					return this.results[type].options.find(o => o.id === id).total.personalContribution;
+				},
 				previousStage(){
-					if(!this.occupation){
-						this.stageIndex = 0;
-					}
-					else{
-						this.stageIndex -= 1;
-					}
-				}
+					this.stageIndex = this.occupation ? this.stageIndex - 1 : 0;
+				},
 			},
 			watch: {
 				inputIncome(newIncome){
 					this.yearlyIncome = this.useMonthlyIncome ? newIncome * 12 : newIncome;
 				},
+				useMonthlyIncome(monthly){
+					this.yearlyIncome = monthly ? this.inputIncome * 12 : this.inputIncome;
+				},
+				isEUCitizen(isCitizen){
+					if(isCitizen && this.currentInsurance === 'expat'){
+						this.currentInsurance = null;
+					}
+				}
 			}
 		})
 	);
 {% endjs %}
 
-<collapsible class="health-insurance-calculator" {% if static|default %}static{% endif %}>
+<collapsible class="health-insurance-calculator" {% if static|default %}static{% endif %} aria-label="Health insurance recommendation tool">
 {% raw %}
 	<template v-slot:header>Health insurance picker</template>
 
@@ -211,6 +441,17 @@
 		<p>It helps us calculate prices and recommend the right health insurance.</p>
 		<hr>
 		<div class="form-group">
+			<label :for="uid('isEUCitizen')">
+				Nationality
+			</label>
+			<div class="input-group vertical">
+				<label class="checkbox">
+					<input type="checkbox" :id="uid('isEUCitizen')" v-model="isEUCitizen">
+					<div>I am an <glossary term="European Union">EU</glossary> citizen</div>
+				</label>
+			</div>
+		</div>
+		<div class="form-group">
 			<label :for="uid('age')">
 				Age
 			</label>
@@ -220,22 +461,27 @@
 			</div>
 		</div>
 		<div class="form-group">
-			<label :for="uid('children-count')">
-				Family situation
+			<label :for="uid('childrenCount')">
+				Family
 			</label>
+			<div class="input-group">
+				<select v-model="childrenCount" :id="uid('childrenCount')">
+					<option :value="0">0</option>
+					<option :value="1">1</option>
+					<option :value="2">2</option>
+					<option :value="3">3</option>
+					<option :value="4">4</option>
+					<option :value="5">5</option>
+					<option :value="6">6</option>
+				</select> {{ childrenCount === 1 ? 'child' : 'children'}}
+			</div>
+		</div>
+		<div class="form-group">
 			<div class="input-group vertical">
-				<div class="input-group">
-					<button class="toggle" @click="isMarried = !isMarried">{{ isMarried ? 'Married' : 'Not married' }}</button>
-					<select v-model="childrenCount">
-						<option :value="0">No children</option>
-						<option :value="1">1 child</option>
-						<option :value="2">2 children</option>
-						<option :value="3">3 children</option>
-						<option :value="4">4 children</option>
-						<option :value="5">5 children</option>
-						<option :value="6">6+ children</option>
-					</select>
-				</div>
+				<label class="checkbox">
+					<input type="checkbox" :id="uid('isMarried')" v-model="isMarried">
+					I am married
+				</label>
 			</div>
 		</div>
 		<div class="form-group" v-if="isStudent">
@@ -266,10 +512,36 @@
 				<button class="toggle" @click="useMonthlyIncome = !useMonthlyIncome">per {{ useMonthlyIncome ? 'month' : 'year' }}</button>
 				<span class="no-mobile">before taxes</span>
 			</div>
-			<label class="input-group" v-if="isStudent">
-				<input type="checkbox" v-model="worksOver20HoursPerWeek">
-				I work more than 20 hours per week
-			</label>
+			<div class="input-group">
+				<label class="checkbox" v-if="occupation === 'studentEmployee'">
+					<input type="checkbox" v-model="worksOver20HoursPerWeek">
+					I work more than 20 hours per week
+				</label>
+			</div>
+		</div>
+		<hr v-if="askForCurrentInsurance">
+		<div class="form-group" v-if="askForCurrentInsurance">
+			<span class="label">
+				Current insurance
+			</span>
+			<div class="input-group vertical">
+				<label class="checkbox">
+					<input type="radio" :name="uid('currentInsurance')" v-model="currentInsurance" :value="null" required>
+					No health insurance
+				</label>
+				<label class="checkbox">
+					<input type="radio" :name="uid('currentInsurance')" v-model="currentInsurance" value="public" required>
+					<div><glossary term="gesetzliche Krankenversicherung">Public health insurance</glossary></div>
+				</label>
+				<label class="checkbox">
+					<input type="radio" :name="uid('currentInsurance')" v-model="currentInsurance" value="private" required>
+					<div><glossary term="private Krankenversicherung">Private health insurance</glossary></div>
+				</label>
+				<label class="checkbox" :class="{disabled: isEUCitizen}">
+					<input type="radio" :name="uid('currentInsurance')" v-model="currentInsurance" value="expat" required :disabled="isEUCitizen">
+					<div>Travel or <glossary term="Expat health insurance">expat health insurance</glossary></div>
+				</label>
+			</div>
 		</div>
 		<hr>
 		<div class="buttons bar">
@@ -282,379 +554,147 @@
 		</div>
 	</template>
 	<template v-if="stage === 'options'">
-		<template v-if="showFreeOptions">
-			<h3>Free health insurance</h3>
-			<p>You can get free <glossary term="gesetzliche Krankenversicherung">public health insurance</glossary> because you have a low income.</p>
-			<ul class="buttons list">
-				<li v-if="flag('familienversicherung-spouse') || flag('familienversicherung-parents')">
-					<a class="recommended" title="Learn more about family health insurance" href="/guides/german-health-insurance#free-health-insurance" target="_blank">
+		<template v-if="intro">
+			<p v-html="intro"></p>
+			<hr>
+		</template>
+		<template v-for="option in results.asList">
+			<h3 v-if="results.asList.length > 1" v-text="option.name"></h3>
+
+			<p v-if="clarification[option.id]" v-html="clarification[option.id]"></p>
+
+			<ul class="buttons list" v-if="option.options.length">
+				<li v-for="subOption in option.options" v-if="!['aok', 'hkk', 'dak'].includes(subOption.id)">
+					<a v-if="subOption.id === 'familienversicherung'" class="recommended" title="Learn more about family health insurance" href="/guides/german-health-insurance#free-health-insurance" target="_blank">
 						{% endraw %}{% include "_css/icons/family.svg" %}{% raw %}
 						<div>
 							<h3><glossary term="Familienversicherung">Family insurance</glossary></h3>
-							<p>
-								If {{ yourSponsorsHave }} public health insurance, it covers you for free.
-							</p>
+							<p>If {{ yourSponsorsHave }} public health insurance, it covers you for free.</p>
 						</div>
 						<output>
 							<eur :amount="0"></eur> <small>per month</small>
 						</output>
 					</a>
-				</li>
-				<li v-if="flag('alg-i-buergergeld')">
-					<a title="Learn more about state-sponsored health insurance" href="/guides/german-health-insurance#free-health-insurance" target="_blank">
+					<a v-else-if="subOption.id === 'social-benefits'" :class="{recommended: !flag('familienversicherung')}" title="Learn more about state-sponsored health insurance" href="/guides/german-health-insurance#free-health-insurance" target="_blank">
 						{% endraw %}{% include "_css/icons/bank.svg" %}{% raw %}
 						<div>
 							<h3>Paid by social benefits</h3>
-							<p>
-								If you get <glossary term="ALG I">unemployment benefits</glossary>, <glossary>Bürgergeld</glossary> or <glossary>Elterngeld</glossary>, you get free health insurance.
-							</p>
+							<p>If you get <glossary term="ALG I">unemployment benefits</glossary>, <glossary>Bürgergeld</glossary> or <glossary>Elterngeld</glossary>, you get free public health insurance.</p>
 						</div>
 						<output>
 							<eur :amount="0"></eur> <small>per month</small>
 						</output>
 					</a>
-				</li>
-				<li v-if="flag('ehic')">
-					<a title="Learn more about the EHIC" href="/guides/german-health-insurance#insurance-from-other-eu-countries" target="_blank">
+					<a v-else-if="subOption.id === 'ehic'" title="Learn more about the EHIC" href="/guides/german-health-insurance#insurance-from-other-eu-countries" target="_blank">
 						{% endraw %}{% include "_css/icons/passport.svg" %}{% raw %}
 						<div>
 							<h3>European Health Insurance Card</h3>
-							<p>Your insurance from another EU country might cover you for free.</p>
+							<p>Your insurance from another EU country might cover you in Germany.</p>
 						</div>
 						<output>
 							<eur :amount="0"></eur> <small>per month</small>
 						</output>
 					</a>
-				</li>
-			</ul>
-			<hr>
-		</template>
-		<h3>Public health insurance</h3>
-		<p v-if="flag('azubi-free')">
-			You make less than <eur :amount="healthInsurance.azubiFreibetrag"></eur> per month, so your employer pays for your health insurance.
-		</p>
-		<p v-else>
-			<template v-if="showFreeOptions">If you can't get free health insurance, it costs</template>
-			<template v-if="!showFreeOptions">
-				<glossary term="gesetzliche Krankenversicherung">Public health insurance</glossary>
-				<template v-if="!flag('private') && !showFreeOptions">is your only option. It </template>costs</template>
-			<strong>
-				<output v-if="maxTotal === 0">
-					<eur :amount="0"></eur>
-				</output>
-				<output v-if="eur(minTotal.personalContribution) === eur(maxTotal.personalContribution) && maxTotal.personalContribution > 0">
-					<eur :amount="maxTotal.personalContribution"></eur>
-				</output>
-				<output v-if="eur(minTotal.personalContribution) != eur(maxTotal.personalContribution) && maxTotal.personalContribution > 0">
-					<eur :amount="minTotal.personalContribution" no-symbol></eur>
-					to
-					<eur :amount="maxTotal.personalContribution"></eur>
-				</output>
-				per month</strong>, depending on the insurer.
-
-			<template v-if="flag('private') && childrenCount > 2">It's usually the cheapest option, because it covers your {{ childrenCount }} children for free.</template>
-			<template v-if="flag('private') && age > 45">If you are over 45 years old, it's usually the cheapest option.</template>
-			
-			<template v-if="flag('private') && isStudent && !flag('student-30plus')">
-				<glossary term="gesetzliche Krankenversicherung">Public health insurance</glossary> is usually the best option for students under 30 years old.
-			</template>
-
-			<template v-else-if="flag('not-werkstudent') && worksOver20HoursPerWeek && !flag('student-30plus')">
-				You work more than 20 hours per week, so you can't get the student tarif.
-			</template>
-			<template v-if="flag('private') && isStudent && flag('student-30plus') && age <= 45 && childrenCount <= 2">
-				You are over 30 years old, so you can't get the student tariff. Private health insurance might be cheaper than public.
-			</template>
-			<template v-if="occupation === 'selfEmployed' && yearlyIncome <= 30000">
-				If you make less than <eur :amount="30000"></eur> per year, it's the safest option.
-			</template>
-		</p>
-		<p>
-			You must choose an insurer. There are dozens of options, but their cost and coverage are almost the same.
-		</p>
-		<ul class="buttons list">
-			<li>
-				<a title="Sign up with BARMER" href="/out/barmer" target="_blank">
-					{% endraw %}{% include "_css/icons/health-insurance/logo-barmer.svg" %}{% raw %}
-					<div>
-						<h3>Barmer</h3>
-						<p>Easiest option for expats. Second biggest health insurer. They speak English.</p>
-					</div>
-					<output>
-						<eur :amount="result.options.barmer.total.personalContribution"></eur> <small>per month</small>
-					</output>
-				</a>
-			</li>
-			<li>
-				<a title="Sign up with Techniker Krankenkasse" href="/out/feather-tk" target="_blank">
-					{% endraw %}{% include "_css/icons/health-insurance/logo-tk.svg" %}{% raw %}
-					<div>
-						<h3>Techniker Krankenkasse</h3>
-						<p>Biggest German health insurer. They speak English.</p>
-					</div>
-					<output>
-						<eur :amount="result.options.tk.total.personalContribution"></eur> <small>per month</small>
-					</output>
-				</a>
-			</li>
-			<li>
-				<button class="recommended" @click="desiredService = 'public'; goToStage('askABroker')">
-					{% endraw %}{% include "_css/icons/help.svg" %}{% raw %}
-					<div>
-						<h3>Let our expert choose</h3>
-						<p>Ask our independent insurance broker to choose the best option. He speaks English.</p>
-					</div>
-				</button>
-			</li>
-		</ul>
-		<details class="cost-explanation">
-			<summary>Cost explanation</summary>
-			<p>
-				You pay the <strong>{{ tarifName }} tarif</strong>.
-				<template v-if="result.tarif === 'employee'">
-					Your health insurance costs a percentage of your income. Your employer pays half of it.
-				</template>
-				<template v-if="result.tarif === 'selfEmployed' || (result.tarif === 'azubi' && !flag('azubi-free'))">
-					Your health insurance costs a percentage of your income.
-				</template>
-				<template v-if="result.tarif === 'student'">
-					Your health insurance has a fixed price.
-				</template>
-				<template v-if="result.tarif === 'selfPay'">
-					<template v-if="flag('minijob')">
-						You pay the <glossary term="Mindestbeitrag">minimum price</glossary>.
-					</template>
-					<template v-else>
-						Your health insurance costs a percentage of your income.
-					</template>
-				</template>
-				<template v-if="result.tarif === 'midijob'">
-					It's a cheaper tarif for low-income jobs.
-				</template>
-				<template v-if="result.tarif === 'azubi' && flag('azubi-free')">
-					You make less than <eur :amount="healthInsurance.azubiFreibetrag"></eur> per month, so you don't pay for health insurance. Your employer pays for it.
-				</template>
-
-				<template v-if="flag('student-30plus')">
-					You can't get the student tarif because you are over 30 years old.
-				</template>
-				<template v-else-if="flag('not-werkstudent') && worksOver20HoursPerWeek">
-					You can't get the student tarif because you work more than 20 hours per week.
-				</template>
-				<template v-else-if="flag('not-werkstudent') && !worksOver20HoursPerWeek">
-					You can't get the student tarif because your income is too high.
-				</template>
-			</p>
-			<hr>
-			<details>
-				<summary class="price">
-					Base cost
-					<output>
-						<eur :amount="result.baseContribution.totalContribution"></eur><small class="no-mobile">/month</small>
-					</output>
-				</summary>
-				<p>
-					<template v-if="flag('minijob')">
-						You have a minijob, so you pay the <glossary term="Mindestbeitrag">minimum price</glossary>. It's {{ baseContributionRate }} of <eur :amount="healthInsurance.minMonthlyIncome"></eur> }}.
-					</template>
-					<template v-else-if="flag('min-contribution')">
-						You make less than <eur :amount="healthInsurance.minMonthlyIncome"></eur> per month, so you pay the <glossary term="Mindestbeitrag">minimum price</glossary>. It's {{ baseContributionRate }} of <eur :amount="healthInsurance.minMonthlyIncome"></eur>.
-					</template>
-					<template v-else-if="flag('max-contribution')">
-						You make more than <eur :amount="healthInsurance.maxMonthlyIncome"></eur> per month, so you pay the <glossary term="Höchstbeitrag">maximum price</glossary>. It's {{ baseContributionRate }} of <eur :amount="healthInsurance.maxMonthlyIncome"></eur>.
-					</template>
-					<template v-else-if="flag('midijob')">
-						You make less than <eur :amount="healthInsurance.midijobMaxIncome"></eur> per month, so you pay the midijob tarif. It's cheaper than the normal tarif.
-					</template>
-					<template v-else-if="result.tarif === 'student'">
-						You pay the student tarif; the base cost is a fixed price.
-					</template>
-					<template v-else>
-						You pay {{ baseContributionRate }} of your income.
-					</template>
-					This cost is the same for all insurers.
-				</p>
-			</details>
-			<details>
-				<summary class="price">
-					Insurer surcharge
-					<output
-						v-if="eur(result.options.cheapest.zusatzbeitrag.totalContribution) === eur(result.options.mostExpensive.zusatzbeitrag.totalContribution)">
-						<eur :amount="result.options.mostExpensive.zusatzbeitrag.totalContribution"></eur>
-					</output>
-					<output v-else>
-						<eur :amount="result.options.cheapest.zusatzbeitrag.totalContribution" no-symbol></eur>
-						&nbsp;to&nbsp;
-						<eur :amount="result.options.mostExpensive.zusatzbeitrag.totalContribution"></eur><small class="no-mobile">/month</small>
-					</output>
-				</summary>
-				<p>
-					Insurers can charge more for better services. Each insurer has a different surcharge. The average surcharge is {{ formatPercent(healthInsurance.avgZusatzbeitrag * 100) }} of your income.
-				</p>
-			</details>
-			<details>
-				<summary class="price">
-					Long-term care insurance
-					<output>
-						<eur :amount="result.pflegeversicherung.totalContribution"></eur><small class="no-mobile">/month</small>
-					</output>
-				</summary>
-				<p>
-					<template v-if="flag('max-contribution')">
-						You pay the <glossary term="Höchstbeitrag">maximum price</glossary>, because you make more than <eur :amount="healthInsurance.maxMonthlyIncome"></eur> per month.
-					</template>
-					<template v-else>
-						You pay {{ formatPercent(result.pflegeversicherung.totalRate * 100) }} of your income.
-						<template v-if="age > pflegeversicherung.defaultTarifMaxAge && childrenCount === 0">
-							You pay more because you are over {{ pflegeversicherung.defaultTarifMaxAge }} years old and you don't have children.
-						</template>
-						<template v-else-if="age <= pflegeversicherung.defaultTarifMaxAge">
-							You pay less because you are under {{ pflegeversicherung.defaultTarifMaxAge + 1 }} years old.
-						</template>
-						<template v-else>
-							You pay less because you have children.
-						</template>
-					</template>
-					The cost is the same for all insurers.
-				</p>
-			</details>
-			<details>
-				<summary class="price">
-					Your employer pays
-					<output v-if="maxTotal.employerContribution === 0">
-						<eur :amount="0"></eur>
-					</output>
-					<template v-else>
-						<output v-if="eur(minTotal.employerContribution) === eur(maxTotal.employerContribution)">
-							<eur :amount="maxTotal.employerContribution"></eur><small class="no-mobile">/month</small>
+					<a v-else-if="subOption.id === 'barmer'" title="Sign up with BARMER" href="/out/barmer" target="_blank">
+						{% endraw %}{% include "_css/icons/health-insurance/logo-barmer.svg" %}{% raw %}
+						<div>
+							<h3>Barmer</h3>
+							<p>Second biggest health insurer. They speak English.</p>
+						</div>
+						<output>
+							<eur :amount="optionPrice('public', 'barmer')"></eur> <small>per month</small>
 						</output>
-						<output v-else>
-							<eur :amount="minTotal.employerContribution" no-symbol></eur>
-							&nbsp;to&nbsp;
-							<eur :amount="maxTotal.employerContribution"></eur><small class="no-mobile">/month</small>
+					</a>
+					<a v-else-if="subOption.id === 'tk'" title="Sign up with Techniker Krankenkasse" href="/out/feather-tk" target="_blank" :class="{recommended: recommendedOption === 'public'}">
+						{% endraw %}{% include "_css/icons/health-insurance/logo-tk.svg" %}{% raw %}
+						<div>
+							<h3>Techniker Krankenkasse</h3>
+							<p>Biggest German health insurer. Great customer service. They speak English.</p>
+						</div>
+						<output>
+							<eur :amount="optionPrice('public', 'tk')"></eur> <small>per month</small>
 						</output>
-					</template>
-				</summary>
-				<p v-if="result.tarif === 'selfEmployed'">
-					You are self-employed, so you don't get help from an employer.
-				</p>
-				<p v-if="flag('azubi-free')">
-					When you make less than <eur :amount="healthInsurance.azubiFreibetrag"></eur> per month, your employer pays for your health insurance.
-				</p>
-				<p v-if="result.tarif === 'selfPay' && !flag('minijob')">
-					You are unemployed, so you don't get help from an employer.
-				</p>
-				<p v-if="flag('minijob')">
-					When you have a <glossary term="Minijob">minijob</glossary>, your employer does not pay for your health insurance.
-				</p>
-				<p v-if="result.tarif === 'employee'">
-					Your employer pays half of your health insurance.
-				</p>
-				<p v-if="result.tarif === 'midijob'">
-					Your employer pays part of your health insurance.
-				</p>
-			</details>
-			<details>
-				<summary class="price highlighted">
-					You pay
-					<output v-if="maxTotal.personalContribution === 0">
-						<eur :amount="0"></eur>
-					</output>
-					<output v-if="eur(minTotal.personalContribution) === eur(maxTotal.personalContribution) && maxTotal.personalContribution > 0">
-						<eur :amount="maxTotal.personalContribution"></eur>
-					</output>
-					<output v-if="eur(minTotal.personalContribution) != eur(maxTotal.personalContribution) && maxTotal.personalContribution > 0">
-						<eur :amount="minTotal.personalContribution" no-symbol></eur>
-						&nbsp;to&nbsp;
-						<eur :amount="maxTotal.personalContribution"></eur>
-					</output>
-					<small class="no-mobile">/month</small>
-				</summary>
-				<p>
-					This is what you pay for public health insurance.
-					<template v-if="flag('max-contribution')">
-						You make more than <eur :amount="healthInsurance.maxMonthlyIncome"></eur> per month, so you pay the <glossary term="Höchstbeitrag">maximum price</glossary>.
-					</template>
-					<template v-else-if="flag('min-contribution')">
-						You pay the <glossary term="Mindestbeitrag">minimum price</glossary>, because you make less than <eur :amount="healthInsurance.minMonthlyIncome"></eur> per month.
-					</template>
-					<template v-else-if="flag('azubi-free')">
-						You pay nothing, because you make less than <eur :amount="healthInsurance.azubiFreibetrag"></eur> per month. Your employer pays for your insurance.
-					</template>
-					This is a <glossary term="steuerlich absetzbar">tax-deductible</glossary> expense.
-				</p>
-			</details>
-		</details>
-		<hr>
+					</a>
+					<a v-else-if="subOption.id === 'ksk'" title="Learn more about the KSK" href="/guides/ksk-kuenstlersozialkasse" target="_blank">
+						{% endraw %}{% include "_css/icons/liability.svg" %}{% raw %}
+						<div>
+							<h3>Join the <glossary>Künstlersozialkasse</glossary></h3>
+							<p>If you are an artist or a content creator, the KSK can pay half of your public health insurance.</p>
+						</div>
+						<output>
+							<eur :amount="optionPrice('other', 'ksk')"></eur> <small>per month</small>
+						</output>
+					</a>
+					<a v-else-if="subOption.id === 'feather-expat'" title="Get expat health insurance from Feather" href="/out/feather-expats" target="_blank" :class="{recommended: recommendedOption === 'expat'}">
+						{% endraw %}{% include "_css/icons/health-insurance/logo-feather.svg" %}{% raw %}
+						<div>
+							<h3>Feather</h3>
+							<p>Great for a {{ visaType }} application. It's valid until you graduate. They speak English.</p>
+						</div>
+						<output>
+							<eur :amount="subOption.cost"></eur> <small>per month</small>
+						</output>
+					</a>
+					<a v-else-if="subOption.id === 'ottonova-expat'" title="Get expat health insurance from Ottonova" :href="ottonovaLink" target="_blank">
+						{% endraw %}{% include "_css/icons/health-insurance/logo-ottonova.svg" %}{% raw %}
+						<div>
+							<h3>Ottonova</h3>
+							<p>Valid for a {{ visaType }} application. They speak English.</p>
+						</div>
+						<output>
+							<eur :amount="subOption.cost"></eur> <small>per month</small>
+						</output>
+					</a>
 
-		<h3>Private health insurance</h3>
-		<p v-if="!flag('private')">
-			You can't choose <glossary term="private Krankenversicherung">private health insurance</glossary> because your income is too low.
-		</p>
-		<template v-if="flag('private')">
-			<p v-if="occupation === 'employee'">
-				<template v-if="age <= 35">If you are young and well-paid, <glossary term="private Krankenversicherung">private health insurance</glossary> is usually cheaper and better.</template>
-				<template v-if="age >= 45">If you are over 45 years old, <glossary term="private Krankenversicherung">private health insurance</glossary> is usually more expensive than public, but you can get better coverage and see doctors faster.</template>
-			</p>
-
-			<p v-if="occupation === 'selfEmployed'">
-				<template v-if="yearlyIncome >= 30000">
-					<glossary term="private Krankenversicherung">Private health insurance</glossary> often the best option for freelancers. It might be your only option, because public health insurers can reject you.
-				</template>
-				<template v-else>
-					If you earn less than <eur :amount=30000></eur> per year, <glossary term="private Krankenversicherung">private health insurance</glossary> is usually a bad idea. Insurers might reject you because your income is too low.
-				</template>
-			</p>
-
-			<p v-if="occupation === 'unemployed'">
-				You can get <glossary term="private Krankenversicherung">private health insurance</glossary>, but most insurers reject unemployed people.
-			</p>
-
-			<p v-if="isStudent">
-				You can choose <glossary term="private Krankenversicherung">private health insurance</glossary>.
-				<template v-if="flag('student-30plus')">For students over 30 years old, private might can be cheaper than public.</template>
-				<template v-if="!flag('student-30plus')">For students under 30 years old, private is usually more expensive than public, but you can get better coverage and see doctors faster.</template>
-			</p>
-
-			<ul class="buttons list">
-				<li>
-					<button @click="desiredService = 'private'; goToStage('askABroker')">
+					<button v-else-if="subOption.id === 'broker'" @click="desiredService = 'private'; goToStage('askABroker')" :class="{recommended: recommendedOption === 'private'}">
 						{% endraw %}{% include "_css/icons/help.svg" %}{% raw %}
 						<div>
 							<h3>Get a quote</h3>
-							<p>Ask our independent expert to compare all options. It's the best way to get insured, and it's free. He speaks English.</p>
+							<p>Let us compare all private health insurers and find the best one for you.</p>
 						</div>
 					</button>
 				</li>
 			</ul>
-		</template>
-		<template v-if="flag('ksk')">
+
+			<gkv-cost-explanation v-if="option.id === 'public'" v-bind="calculatorParams"></gkv-cost-explanation>
+
 			<hr>
-			<h3>Other options</h3>
-			<ul class="buttons list">
-				<li>
-					<a title="Learn more about the KSK" href="/guides/ksk-kuenstlersozialkasse" target="_blank">
-						{% endraw %}{% include "_css/icons/liability.svg" %}{% raw %}
-						<div>
-							<h3>Join the Künstlersozialkasse</h3>
-							<p>If you are a freelance artist or publicist, join the KSK. They pay half of your health insurance. It's always worth it.</p>
-						</div>
-					</a>
-				</li>
-			</ul>
 		</template>
 
+		<h3>Need help choosing?</h3>
+		<ul class="buttons list">
+			<li>
+				<button @click="desiredService = null; goToStage('askABroker')" class="recommended">
+					{% endraw %}{% include "_css/icons/help.svg" %}{% raw %}
+					<div>
+						<h3>Ask our expert</h3>
+						<p>Let us find the best health insurance for you. It's the fastest way to get insured, and it's 100% free.</p>
+					</div>
+				</button>
+			</li>
+			<li v-if="showGuideLink">
+				<a href="/guides/german-health-insurance" target="_blank">
+					{% endraw %}{% include "_css/icons/student.svg" %}{% raw %}
+					<div>
+						<h3>Learn how to choose</h3>
+						<p>My health insurance guide explains the benefits and disadvantages of each option.</p>
+					</div>
+				</a>
+			</li>
+		</ul>
+
 		<hr>
+
 		<div class="buttons bar">
 			<button aria-label="Go back" class="button" @click="previousStage()">
 				<i class="icon left" aria-hidden="true"></i> <span class="no-mobile">Go back</span>
 			</button>
 			<button class="button primary" @click="desiredService = null; goToStage('askABroker')">
-				Ask an expert <i class="icon right" aria-hidden="true"></i>
+				Ask our expert <i class="icon right" aria-hidden="true"></i>
 			</button>
 		</div>
 	</template>
-	<health-insurance-question v-if="stage === 'askABroker'" v-bind="contactFormValues">
+	<health-insurance-question :track-as="trackAs" v-if="stage === 'askABroker'" v-bind="contactFormParams">
 		<template v-slot:form-buttons>
 			<button aria-label="Go back" class="button" @click="previousStage()">
 				<i class="icon left" aria-hidden="true"></i> <span class="no-mobile">Go back</span>

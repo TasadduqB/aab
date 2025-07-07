@@ -2,24 +2,20 @@
 const bafogBedarfssatz = {{ BAFOG_BEDARFSSATZ }};
 
 const healthInsurance = {
-	defaultTarif: {{ GKV_BASE_RATE_EMPLOYEE }}/100,
-	selfPayTarif: {{ GKV_BASE_RATE_SELF_PAY }}/100,
-	studentTarif: {{ GKV_BASE_RATE_STUDENT }}/100,
+	defaultRate: {{ GKV_BASE_RATE_EMPLOYEE }}/100,
+	selfPayRate: {{ GKV_BASE_RATE_SELF_PAY }}/100,  // Rate without Krankengeld
+	studentRate: {{ GKV_BASE_RATE_STUDENT }}/100,
 	minMonthlyIncome: {{ GKV_MIN_INCOME }},
 	maxMonthlyIncome: {{ GKV_MAX_INCOME }}/12,
 	minFreiwilligMonthlyIncome: {{ GKV_FREIWILLIG_VERSICHERT_MIN_INCOME }}/12,
-	maxFamilienvericherungIncome: {{ GKV_FAMILIENVERSICHERUNG_MAX_INCOME }},
-	midijobMaxIncome: {{ MIDIJOB_MAX_INCOME }},
-	avgZusatzbeitrag: {{ GKV_ZUSATZBEITRAG_AVERAGE }}/100,
+	maxFamilienversicherungIncome: {{ GKV_FAMILIENVERSICHERUNG_MAX_INCOME }},
+	maxMidijobIncome: {{ MIDIJOB_MAX_INCOME }},
 	azubiFreibetrag: {{ GKV_AZUBI_FREIBETRAG }},
-	nebenjobMaxIncome: {{ GKV_NEBENJOB_MAX_INCOME }},
+	maxNebenjobIncome: {{ GKV_NEBENJOB_MAX_INCOME }},
 	factorF: {{ GKV_FACTOR_F }},
 	kskMinimumIncome: {{ KSK_MIN_INCOME }},
+	averageZusatzbeitrag: {{ GKV_ZUSATZBEITRAG_AVERAGE }}/100,
 	companies: {
-		average: {
-			name: 'Average health insurance',
-			zusatzbeitrag: {{ GKV_ZUSATZBEITRAG_AVERAGE }}/100,
-		},
 		aok: {
 			name: 'AOK Nordost',
 			zusatzbeitrag: {{ GKV_ZUSATZBEITRAG_AOK }}/100,
@@ -44,13 +40,13 @@ const healthInsurance = {
 }
 
 const pflegeversicherung = {
-	defaultTarif: {{ PFLEGEVERSICHERUNG_BASE_RATE }}/100,
-	surchargeTarif: {{ PFLEGEVERSICHERUNG_MAX_RATE }}/100,
+	defaultRate: {{ PFLEGEVERSICHERUNG_BASE_RATE }}/100,
+	surchargeRate: {{ PFLEGEVERSICHERUNG_MAX_RATE }}/100,
 	discountPerChild: {{ PFLEGEVERSICHERUNG_DISCOUNT_PER_CHILD }}/100,
 	minimumChildCountForDiscount: {{ PFLEGEVERSICHERUNG_DISCOUNT_MIN_CHILDREN }},
 	maximumChildCountForDiscount: {{ PFLEGEVERSICHERUNG_DISCOUNT_MAX_CHILDREN }},
-	employerTarif: {{ PFLEGEVERSICHERUNG_BASE_RATE }}/100/2, // Employer doesn't contribute to surcharge
-	defaultTarifMaxAge: {{ PFLEGEVERSICHERUNG_BASE_RATE_MAX_AGE }}, // Above this age, if you don't have kids, you pay the surchargeTarif
+	employerRate: {{ PFLEGEVERSICHERUNG_BASE_RATE }}/100/2, // Employer doesn't contribute to surcharge
+	defaultRateMaxAge: {{ PFLEGEVERSICHERUNG_BASE_RATE_MAX_AGE }}, // Above this age, if you don't have kids, you pay the surchargeRate
 };
 
 const taxes = {
@@ -104,7 +100,7 @@ const taxes = {
 	minVorsorgepauschal: {{ VORSORGEPAUSCHAL_MIN }},
 	minVorsorgepauschalTaxClass3: {{ VORSORGEPAUSCHAL_MIN_TAX_CLASS_3 }},
 	{{ fail_on('2025-12-31') }}
-	incomeTaxTarifZones: {  // §32a EStG - https://www.lohn-info.de/lohnsteuerzahlen.html
+	incomeTaxBrackets: {  // §32a EStG - https://www.lohn-info.de/lohnsteuerzahlen.html
 		1: {
 			formula: (x, y, z) => 0,
 			minIncome: -Infinity,
@@ -113,21 +109,21 @@ const taxes = {
 		2: {
 			formula: (x, y, z) => (932.30 * y + 1400) * y,
 			minIncome: {{ GRUNDFREIBETRAG }},
-			maxIncome: {{ INCOME_TAX_TARIF_2_MAX_INCOME }},
+			maxIncome: {{ INCOME_TAX_BRACKET_2_MAX_INCOME }},
 		},
 		3: {
 			formula: (x, y, z) => (176.64 * z + 2397) * z + 1015.13,
-			minIncome: {{ INCOME_TAX_TARIF_2_MAX_INCOME }},
-			maxIncome: {{ INCOME_TAX_TARIF_3_MAX_INCOME }},
+			minIncome: {{ INCOME_TAX_BRACKET_2_MAX_INCOME }},
+			maxIncome: {{ INCOME_TAX_BRACKET_3_MAX_INCOME }},
 		},
 		4: {
 			formula: (x, y, z) => 0.42 * x - 10911.92,
-			minIncome: {{ INCOME_TAX_TARIF_3_MAX_INCOME }},
-			maxIncome: {{ INCOME_TAX_TARIF_4_MAX_INCOME }},
+			minIncome: {{ INCOME_TAX_BRACKET_3_MAX_INCOME }},
+			maxIncome: {{ INCOME_TAX_BRACKET_4_MAX_INCOME }},
 		},
 		5: {
 			formula: (x, y, z) => {{ INCOME_TAX_MAX_RATE }} / 100 * x - 19246.67,
-			minIncome: {{ INCOME_TAX_TARIF_4_MAX_INCOME }},
+			minIncome: {{ INCOME_TAX_BRACKET_4_MAX_INCOME }},
 			maxIncome: Infinity,
 		},
 	},
@@ -185,7 +181,15 @@ const occupations = {
 	isSelfEmployed: (occupation) => ['selfEmployed', 'studentSelfEmployed'].includes(occupation),
 	isUnemployed: (occupation) => ['unemployed', 'studentUnemployed'].includes(occupation),
 	isStudent: (occupation) => ['studentUnemployed', 'studentEmployee', 'studentSelfEmployed'].includes(occupation),
-	isMinijob: (occupation, monthlyIncome) => ['employee', 'studentEmployee'].includes(occupation) && monthlyIncome <= taxes.maxMinijobIncome,
 	isLowIncome: (monthlyIncome) => monthlyIncome <= taxes.maxMinijobIncome,
+	isMinijob: function(occupation, monthlyIncome){
+		// Note: A minijob does not guarantee the minijob (self-pay) tariff.
+		// A student with a minijob would still pay the student tariff.
+		return (
+			occupations.isEmployed(occupation)
+			&& occupation !== 'azubi' // No minijob tariff for an Ausbildung
+			&& monthlyIncome <= taxes.maxMinijobIncome
+		);
+	},
 };
 {% endjs %}

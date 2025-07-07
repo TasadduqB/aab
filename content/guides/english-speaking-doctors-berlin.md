@@ -4,7 +4,6 @@ short_title: English-speaking GPs
 Description: These doctors serve their patients in English in Berlin.
 Date_created: 2018-03-01
 Related_places:
-    places/dorothee-michel.md
     places/herr-dr-med-anton-kugler.md
     places/dr-ilker-a-aydin.md
     places/dr-michael-latzke.md
@@ -32,6 +31,7 @@ Related_places:
     places/dr-med-katharina-schieke.md
     places/herr-dr-med-jurgen-putz.md
     places/katrin-ludwig.md
+    places/dr-med-julia-ertl.md
 ---
 
 This is how you can find an English-speaking doctor or GP.
@@ -54,7 +54,7 @@ These databases have more English-speaking doctors:
 - [Ärzte Berlin](http://www.aerzte-berlin.de/_php/therapie30/fach.php)
 - [116117.de](https://www.116117.de/de/englisch.php#content1292)
 
-The information on these website can be inaccurate. Some doctors don't speak the language that they list.[^1]
+The information on these websites can be inaccurate. Some doctors don't speak the language that they list.[^1]
 
 Ask your health insurance too. [TK](/glossary/Techniker%20Krankenkasse) has a list of English-speaking doctors. They can even [book an appointment for you](https://www.tk.de/service/form/2028156/terminservice.form).
 

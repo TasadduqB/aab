@@ -26,7 +26,7 @@ When you are a KSK member, **they pay half of your [health insurance](/glossary/
 ### Advantages
 
 - **They pay half of your health insurance**  
-    Normally, freelancers pay [€{{GKV_MIN_COST_SELF_PAY|cur}} to €{{GKV_MAX_COST_SELF_PAY|cur}} per month](/tools/health-insurance-calculator) for [public health insurance](/glossary/gesetzliche%20Krankenversicherung). If you are in the KSK, you pay 50% less. You keep the same coverage.
+    Normally, freelancers pay [€{{GKV_MIN_COST_SELF_PAY|cur}} to €{{GKV_MAX_COST_SELF_PAY|cur}} per month](/tools/health-insurance-calculator) for [public health insurance](/glossary/gesetzliche%20Krankenversicherung). If you are in the KSK, you pay 50% less. You get the same coverage.
 - **They pay half of your public pension insurance**  
     [Public pension insurance](/glossary/gesetzliche%20Krankenversicherung) is optional for most freelancers, so you probably don't pay for it. If you join the KSK, it's required, but the KSK pays half of it. You get a public pension for half the price.
 - **It lets you get [public health insurance](/glossary/gesetzliche%20Krankenversicherung)**  
@@ -114,6 +114,8 @@ The KSK does not accept...
 
 For some professions, it's harder to apply. You need really strong proof that you are an artist, not an artisan or a technical worker. In that situation, I recommend to hire an expert to help you.
 
+**Students** can join the KSK. If you work less than 20 hours per week, the KSK does not pay half of your health insurance, but it pays half of your public pension.[^55]
+
 ## What are the KSK requirements?
 
 When you apply for the KSK, you must prove that you meet those requirements.[^16] You must send a lot of [documents](/guides/ksk-kuenstlersozialkasse#required-documents) to prove that.
@@ -122,31 +124,31 @@ When you apply for the KSK, you must prove that you meet those requirements.[^16
 
 This means that...
 
-- **You work in an artistic or journalistic context**  
+- [ ] **You work in an artistic or journalistic context**  
     Creativity and originality is a big part of your work. If your work is original enough to have copyright, it should be okay. If you don't get credited for your work, it's probably not creative enough. For example, wedding singers don't work in an artistic context, so they sometimes get rejected. Some dance teachers teach fitness, not art.
-- **It's your main job**  
-    Creative work must be the biggest part of your work, and the biggest part of your income. You can have other sources of income, but [it gets complicated](/guides/ksk-kuenstlersozialkasse#can-i-have-another-source-of-income-while-in-the-ksk).
-- **It's not temporary**  
+- [ ] **It's your main job**  
+    Creative work must be the biggest part of your work, and the biggest part of your income. You can have other sources of income, but [it gets complicated](/guides/ksk-kuenstlersozialkasse#can-i-have-another-source-of-income-while-in-the-ksk). Students can also join the KSK.[^55]
+- [ ] **It's not temporary**  
     You plan to do this kind of work for a long time, not just a few months.[^17]
 
 ### You make money with your work
 
 This means that...
 
-- **You work for profit**  
+- [ ] **You work for profit**  
     It's a business, not a hobby. You must charge money for your services.
-- **You make at least €{{KSK_MIN_INCOME|cur}} per year**   
+- [ ] **You make at least €{{KSK_MIN_INCOME|cur}} per year**   
     You must make at least €{{KSK_MIN_INCOME|cur}} in [profit](/glossary/Gewinn) as a freelance artist, publicist or art teacher.[^18] In the first 3 years of your career, there is no minimum income.[^18] After you join the KSK, your income can go below €{{KSK_MIN_INCOME|cur}} per year 2 times every 6 years.[^18] There is no maximum income.[^19]
 
 ### You are self-employed
 
 This means that...[^20]
 
-- **You have many clients**  
+- [ ] **You have many clients**  
     You are not working for only one agency, orchestra, theatre group, film production or art school.
-- **You are an independent worker**  
+- [ ] **You are an independent worker**  
     You are not treated like an employee. You choose how much you charge, when you work, and where you work. For example, if you have to practice with your orchestra every day, or you are an extra in a movie, you might not be independent. The KSK can reject you because of [fake self-employment](/glossary/Scheinselbstst%C3%A4ndigkeit). It depends on many different things.
-- **You take risks**  
+- [ ] **You take risks**  
     You take entrepreneurial risks, because you are self-employed. Your employer is not protecting you. For example, if you have a seasonal contract, or you get paid even when you are sick, the KSK can reject you.
 
 These documents explain who is self-employed, and who is not:
@@ -161,7 +163,7 @@ You can be *[[Freiberufler]]* or a *[[Gewerbetreibender]]*.[^21] It does not mak
 
 This means that...
 
-- **You work from Germany**  
+- [ ] **You work from Germany**  
     You must work from Germany at least 25% of the time, even if your clients are in other countries. You don't need German clients to join the KSK.[^22]
 
 All German residents can join the KSK. You don't need German citizenship. Your nationality does not affect your application.
@@ -170,7 +172,7 @@ All German residents can join the KSK. You don't need German citizenship. Your n
 
 This means that...
 
-- **You have maximum one employee**  
+- [ ] **You have maximum one employee**  
     You can only hire one other employee.[^23] You can hire as many [apprentices](/glossary/Azubi), [minijob](/glossary/Minijob) employees, and freelancers as you want.[^23]
 
 ## How to apply for the KSK?
@@ -222,7 +224,7 @@ The KSK is not a health insurer. You must [choose health insurance](/guides/germ
 
 **[How to choose German health insurance ➞](/guides/german-health-insurance)**
 
-If you don't have health insurance yet, [ask my health insurance broker](/guides/german-health-insurance#insurance-brokers) to help you. Health insurance is complicated for freelancers. Choosing the wrong insurance is an expensive mistake. A broker will help you choose the right insurance for your needs. Tell your broker that you plan to join the KSK.
+[Ask my insurance expert](/guides/german-health-insurance#insurance-brokers) to help you choose the correct health insurance. Tell him that you plan to join the KSK.
 
 {% include '_blocks/healthInsuranceQuestion.html' %}
 
@@ -355,7 +357,7 @@ If you can, include proof that you have upcoming projects. Proofs of future inco
 ### Health insurance documents
 
 - [ ] **Proof of health insurance** (*[[Mitgliedsbescheinigung]]*)  
-    You get this from your health insurer, or from your health insurance broker. If you don't have health insurance yet, get a *vorläufige Mitgliedsbescheinigung* from any public health insurer, or [ask my health insurance broker](/guides/german-health-insurance#insurance-brokers) to help you [choose health insurance](/guides/german-health-insurance). His help is free.
+    You get this from your health insurer, or from your health insurance broker. If you don't have health insurance yet, get a *vorläufige Mitgliedsbescheinigung* from any public health insurer, or [ask my insurance expert](/guides/german-health-insurance#insurance-brokers) to help you [choose health insurance](/guides/german-health-insurance/for-freelancers). His help is free.
     - **[Public health insurance exemption form](https://www.kuenstlersozialkasse.de/fileadmin/Dokumente/Mediencenter_K%C3%BCnstler_Publizisten/Vordrucke_und_Formulare/Befreiung_von_der_gesetzl._KV.pdf)**  
         If you want to [keep your private health insurance](/guides/ksk-kuenstlersozialkasse#can-i-have-private-health-insurance-with-the-ksk) after you join the KSK, include this form.
     - **Private health insurance contract**  
@@ -580,3 +582,4 @@ Many organisations offer **free** consultations, support and workshops for artis
 [^52]: Sebastian Hoffmann at [Smart Coop](https://smart-eg.de/en/) (2022)
 [^53]: Letter from the KSK (2023)
 [^54]: Sebastian Hoffmann at [Smart Coop](https://smart-eg.de/en/) (2022)
+[^55]: [kuenstlersozialkasse.de](https://www.kuenstlersozialkasse.de/fileadmin/Dokumente/Mediencenter_K%C3%BCnstler_Publizisten/Informationsschriften/Versicherung_bei_der_KSK_f%C3%BCr_Studierende.pdf) (January 2025)

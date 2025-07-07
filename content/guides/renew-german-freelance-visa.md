@@ -47,6 +47,8 @@ If you don't meet those requirements, you can't renew your freelance visa.
 
 **[How to apply for permanent residence ➞](/guides/permanent-residence)**
 
+**You might also qualify for [German citizenship](/guides/permanent-residence#citizenship).** It's the best option. You can qualify after 5 years in Germany.{{ fail_on('2026-03-01') }}
+
 ### 2. Know if you are freelance or self-employed
 
 The required documents are different for freelancers (*[[Freiberufler]]*) and for tradespeople (*[Gewerbetreibende](/glossary/Gewerbetreibender)*). You much know which one you are. **Look on your [on your residence permit](/illustrations/freelance-visa-type.png).**
@@ -64,9 +66,9 @@ Note: Immigration law uses the term "*Selbständiger*" and business law uses "*G
 
 When you renew a [residence permit](/glossary/Aufenthaltstitel), [expat health insurance](/glossary/Expat%20health%20insurance) like Mawista or Care Concept is rarely accepted.[^2] You need a real [public](/glossary/gesetzliche%20Krankenversicherung) or [private health insurance](/glossary/private%20Krankenversicherung).
 
-**[Health insurance for a freelance visa ➞](/guides/german-visa-health-insurance#for-a-freelance-visa)**
+**[Health insurance for a freelance visa ➞](/guides/german-health-insurance/for-freelancers#insurance-for-a-freelance-visa)**
 
-It takes 1 or 2 weeks to switch, but **it can take up to 3 months**.[^17] [Ask my health insurance broker](/guides/german-health-insurance#insurance-brokers) to help you choose the correct health insurance. His help is free. Don't choose health insurance yourself; you can make expensive mistakes. Many applications are rejected because of invalid health insurance.[^5]
+It takes 1 or 2 weeks to switch, but **it can take up to 3 months**.[^17] [Ask my insurance expert](/guides/german-health-insurance#insurance-brokers) to help you [choose the correct health insurance](/guides/german-health-insurance/for-freelancers). His help is free. Don't choose health insurance yourself; you can make expensive mistakes. Many applications are rejected because of invalid health insurance.[^5]
 
 {% include '_blocks/healthInsuranceQuestion.html' %}
 

@@ -23,15 +23,15 @@ A score above 95% is good enough.[^4]
 
 There are 2 versions of the Schufa:[^5]
 
-- **The [paid version](/out/meineschufa)** (*Bonitätsauskunft*)  
-    It costs €{{SCHUFA_REPORT_FEE|cur}}. It looks more official, so landlords prefer it.[^7] You can get it online now (as a PDF), or by post in 1 to 3 days. You must verify your documents with your phone or computer camera. It works with most passports.[^12]
+- **The [paid version](/out/meineschufa)** (*Bonitätsauskunft*){{ RECOMMENDED }}  
+    It costs €{{SCHUFA_REPORT_FEE|cur}}. It looks more official, so landlords prefer it.[^7] You can get it online now (as a PDF), or by post in 1 to 3 days. You must verify your ID document with your phone or computer camera. It works with most passports.[^12]
 - **The [free version](https://www.meineschufa.de/de/datenkopie)** (*Datenkopie*)  
     It has the same information, but they make it look worse:[^3]
     - It's harder to read. Your score is mixed with your private information. You must censor it before you share it.[^6]
     - It looks worse. Many landlords want the fancy certificate you get with the paid version.[^7]
     - You get it slower. It arrives by post in 5 to 7 days.
 
-The paid version is better for apartment applications; it's what landlords expect.[^7] The free version is better for your own use.
+The paid version is better when you [apply for an apartment](/guides/find-a-flat-in-berlin#apply-for-the-apartment), because it's what landlords expect.[^7] The free version is better for your own use.
 
 You can also get a Schufa from [ImmoScout24](https://bonitaetscheck.immobilienscout24.de/). It costs €{{SCHUFA_REPORT_FEE|cur}}. If you have a [premium membership](https://www.immobilienscout24.de/meinkonto/premium-mitgliedschaft/), you pay 20% to 50% less. It does not work for everyone. You must verify your identity with your bank, and some banks are not supported.{{ fail_on('2025-12-01') }}
 
@@ -70,16 +70,16 @@ After you get your Schufa report, [look for an apartment](/guides/find-a-flat-in
 
 Get a [free report](https://www.meineschufa.de/de/datenkopie) every year, and check if the information is correct.[^9] False information can lower your Schufa score. You don't need the €{{SCHUFA_REPORT_FEE|cur}} version for this.
 
-[^0]: [advocado.de](https://www.advocado.de/ratgeber/bank-und-kapitalmarktrecht/bonitaet/wann-bekommt-man-einen-schufa-eintrag.html#wann-steht-man-in-der-schufa), [HereLocation](https://herelocation.de/de/schufa-auskunft-fuer-auslaender/#:~:text=eine%20schufa-auskunft%20erhalten%20internationale%20transferres) (2025), Graham Pugh, [apartment search expert](https://www.berlinrelo.de/) (January 2024)
+[^0]: [advocado.de](https://www.advocado.de/ratgeber/bank-und-kapitalmarktrecht/bonitaet/wann-bekommt-man-einen-schufa-eintrag.html#wann-steht-man-in-der-schufa), [HereLocation](https://herelocation.de/de/schufa-auskunft-fuer-auslaender/#:~:text=eine%20schufa-auskunft%20erhalten%20internationale%20transferres) (2025), [Graham Pugh](https://www.berlinrelo.de/) (January 2024)
 [^1]: Wendelin Winkelmann, meineSchufa.de (July 2024)
 [^2]: [schufa.de](https://www.schufa.de/newsroom/bonitaet/schufa-score-13-wichtige-faktoren/) (January 2025), [qonto](https://qonto.com/de/blog/selbststaendige/management-buchhaltung/ab-wann-schufa-eintrag#was-steht-in-einem-schufa-eintrag) (January 2025)
 [^3]: [GDPR Article 5](https://www.privacy-regulation.eu/en/article-15-right-of-access-by-the-data-subject-GDPR.htm)
 [^4]: [qonto](https://qonto.com/de/blog/selbststaendige/management-buchhaltung/ab-wann-schufa-eintrag#was-steht-in-einem-schufa-eintrag) (January 2025)
 [^5]: [kreditvergleich.net](https://www.kreditvergleich.net/ratgeber/schufa-kostenlose-kostenpflichtige-selbstauskunft/)
 [^6]: [immobilienscout24.de](https://www.immobilienscout24.de/wissen/mieten/schufa-auskunft-kostenlos.html#:~:text=Dokumente%20vertraulich%20behandeln.-,es%20konnen%20sensible%20informationen%20enthalten%20sein,-%2C%C2%A0die%20nicht%20f%C3%BCr), [Reddit](https://old.reddit.com/r/germany/comments/7265bx/difference_between_schufa_report_types_when/#:~:text=the%20bonitatscheck%20will%20give%20him%20that%20information%20without%20disclosing%20all%20your%20private%20stuff%20to%20him.)
-[^7]: [Christine Gerkrath, relocation consultant](https://www.moveto-berlin.com/en/) (March 2024), [Elliot Herman, relocation consultant](https://www.sorted.berlin/) (January 2024), Graham Pugh, [apartment search expert](https://www.berlinrelo.de/) (January 2024), [immobilienscout24.de](https://www.immobilienscout24.de/wissen/mieten/bonitaetsauskunft.html#schufa-grafik), [immobilienscout24.de](https://www.immobilienscout24.de/wissen/vermieten/so-vermietet-deutschland.html)
+[^7]: [Christine Gerkrath, relocation consultant](https://www.moveto-berlin.com/en/) (March 2024), [Elliot Herman, relocation consultant](https://www.sorted.berlin/) (January 2024), [Graham Pugh](https://www.berlinrelo.de/) (January 2024), [immobilienscout24.de](https://www.immobilienscout24.de/wissen/mieten/bonitaetsauskunft.html#schufa-grafik), [immobilienscout24.de](https://www.immobilienscout24.de/wissen/vermieten/so-vermietet-deutschland.html)
 [^8]: [Trustpilot](https://www.trustpilot.com/review/bonify.de?languages=all&sort=recency) (January 2025), [kuketz-blog.de](https://www.kuketz-blog.de/schufa-bonify-uebermittelt-ohne-einwilligung-personenbeziehbare-daten-an-facebook-und-co/) (July 2023), [Verbraucherzentrale](https://www.verbraucherzentrale-bawue.de/aktuelle-meldungen/digitale-welt/bonifyapp-datenschutz-im-auge-behalten-86413#:~:text=auch%20ohne%20app%20konnen%20sie%20verlangen) (October 2024), [Anwalt24](https://www.anwalt24.de/fachartikel/datenschutzrecht/57589) (October 2024), [Verbraucherzentrale](https://www.vzhh.de/themen/telefon-internet/datenschutz/bonify-app-mein-bankkonto-ist-privatsache) (December 2024)
 [^9]: [verbraucherzentrale.de](https://www.verbraucherzentrale.de/wissen/digitale-welt/datenschutz/scoring-mit-kundendaten-so-verlangen-sie-auskunft-bei-schufa-co-12756#:~:text=wichtig%3A%20falsche%20daten%20korrigieren)
 [^10]: [Schufa](https://www.schufa.de/newsroom/schufa/bonify-app-schufa-basisscore-einsehen/#:~:text=nein%2C%20bei%20bonify%20wird%20nur%20der%20schufa-basisscore%20angezeigt%2C%20den%20man%20auch%20auf%20der%20kostenlosen%20datenkopie%20findet.%20) (January 2025)
-[^11]: Graham Pugh, [apartment search expert](https://www.berlinrelo.de/) (February 2025)
+[^11]: [Graham Pugh](https://www.berlinrelo.de/) (February 2025)
 [^12]: [idnow.com](https://www.idnow.io/wp-content/uploads/IDCheck.io-Document-Coverage-Release-25.03.0-PUBLIC.pdf?utm_source=chatgpt.com) (March 2025), [idnow.com](https://www.idnow.io/wp-content/uploads/Allowed-Docs-AI-Signing.pdf) (May 2025)

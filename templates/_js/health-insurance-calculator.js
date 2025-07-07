@@ -1,35 +1,162 @@
 {% include '_js/constants.js' %}
+{% include '_js/currency.js' %}
 {% js %}
 
-function getBoundedMonthlyIncome(monthlyIncome){
-	// The income limited by the min and max health insurance contributions
-	return Math.min(healthInsurance.maxMonthlyIncome, Math.max(monthlyIncome, healthInsurance.minMonthlyIncome));
-}
+function getAdjustedMonthlyIncome(tariff, monthlyIncome){
+	// Returns the income used to calculate the cost of public health insurance contributions.
+	// This is used to enforce a minimum/maximum cost.
+	// In some cases, different incomes can be used to measure the employee and employer's contributions.
 
-function getInsurerOptions(customZusatzbeitrag){
-	const allInsurers = Object.entries(healthInsurance.companies);
-	if(customZusatzbeitrag !== undefined) {
-		// Add an extra option with the user-specified Zusatzbeitrag
-		allInsurers.push([
-			'custom',
-			{
-				name: 'Other health insurer',
-				zusatzbeitrag: customZusatzbeitrag,
-			}
-		]);
+	if(tariff === 'azubiFree'){
+		// There is no minimum income for the Azubi calculation, but the Beitragsbemessungsgrenze applies
+		const adjustedIncome = Math.min(healthInsurance.maxMonthlyIncome, monthlyIncome);
+		return {
+			personal: adjustedIncome,
+			employer: adjustedIncome,
+			total: adjustedIncome,
+		}
 	}
-	return allInsurers;
+	else if(tariff === 'midijob'){
+		// With a midijob, the cost is based on a fictional income, calculated according to § 20 Abs. 2a SGB IV
+		const totalAdjustedIncome = (
+			healthInsurance.factorF * taxes.maxMinijobIncome
+			+ (
+				(healthInsurance.maxMidijobIncome / (healthInsurance.maxMidijobIncome - taxes.maxMinijobIncome))
+				- (
+					(taxes.maxMinijobIncome / (healthInsurance.maxMidijobIncome - taxes.maxMinijobIncome))
+					* healthInsurance.factorF
+				)
+			) * (monthlyIncome - taxes.maxMinijobIncome)
+		);
+		const employeeAdjustedIncome = (
+			(
+				healthInsurance.maxMidijobIncome
+				/ (healthInsurance.maxMidijobIncome - taxes.maxMinijobIncome)
+			)
+			* (monthlyIncome - taxes.maxMinijobIncome)
+		);
+		return {
+			personal: employeeAdjustedIncome,
+			employer: totalAdjustedIncome - employeeAdjustedIncome,
+			total: totalAdjustedIncome,
+		}
+
+	}
+	else if(tariff === 'student'){
+		// Students pay a fixed amount based on the bafogBedarfssatz
+		return {
+			personal: bafogBedarfssatz,
+			employer: bafogBedarfssatz,
+			total: bafogBedarfssatz,
+		}
+	}
+
+	const adjustedIncome = Math.min(
+		healthInsurance.maxMonthlyIncome, // Beitragsbemessungsgrenze - If you earn more, your contributions stop going up
+		Math.max(monthlyIncome, healthInsurance.minMonthlyIncome) // If you earn less, your contributions stop going down
+	);
+	return {
+		personal: adjustedIncome,
+		employer: adjustedIncome,
+		total: adjustedIncome,
+	}
 }
 
-function calculatePflegeversicherungRate(age, childrenCount){
-	if (age > pflegeversicherung.defaultTarifMaxAge && childrenCount === 0) {
-		return pflegeversicherung.surchargeTarif;
+function gkvTariff(age, occupation, monthlyIncome, hoursWorkedPerWeek){
+	// Choose the tariff used to calculate the cost of public health insurance
+	let tariff = null;
+
+	if(occupations.isStudent(occupation)) {
+		tariff = 'student';
+		if(age >= 30) {
+			if(occupations.isEmployed(occupation)) {
+				tariff = 'employee';
+			}
+			else if(occupations.isSelfEmployed(occupation)) {
+				tariff = 'selfEmployed';
+			}
+			else {
+				tariff = 'selfPay';
+			}
+		}
+
+		if(!isWerkstudent(occupation, monthlyIncome, hoursWorkedPerWeek)){
+			tariff = occupations.isSelfEmployed(occupation) ? 'selfEmployed' : 'employee';
+		}
+	}
+	else if(occupations.isSelfEmployed(occupation)) {
+		tariff = 'selfEmployed';
+	}
+	else if(occupations.isUnemployed(occupation)) {
+		tariff = 'selfPay';
+	}
+	else if(occupation === 'employee') {
+		tariff = 'employee';
+	}
+	else if(occupation === 'azubi') {
+		// When the Azubi's pay is too low, the employer pays for everything - §20 Abs. 3 SGB IV
+		tariff = monthlyIncome <= healthInsurance.azubiFreibetrag ? 'azubiFree' : 'azubi';
+	}
+
+	if(tariff === 'employee'){
+		if(occupations.isMinijob(occupation, monthlyIncome)) {
+			tariff = 'selfPay';
+		}
+		else if(isMidijob(occupation, monthlyIncome)) {
+			tariff = 'midijob';
+		}
+	}
+
+	return tariff;
+}
+
+function gkvBaseContribution(tariff, monthlyIncome){
+	// Calculate the base contribution for the employee and the employer
+	// This is the main cost of public health insurance - usually 14% or 14.6% of one's income
+	const adjustedMonthlyIncome = getAdjustedMonthlyIncome(tariff, monthlyIncome);
+
+	const totalRate = {
+		student: healthInsurance.studentRate,
+		selfPay: healthInsurance.selfPayRate,
+		selfEmployed: healthInsurance.selfPayRate,
+		midijob: healthInsurance.defaultRate,
+		employee: healthInsurance.defaultRate,
+		azubi: healthInsurance.defaultRate,
+		azubiFree: healthInsurance.defaultRate,
+	}[tariff];
+
+	const employerRate = {
+		student: 0,
+		selfPay: 0,
+		selfEmployed: 0,
+		midijob: totalRate / 2,
+		employee: totalRate / 2,
+		azubi: totalRate / 2,
+		azubiFree: totalRate,
+	}[tariff];
+
+	const personalRate = totalRate - employerRate;
+
+	return {
+		totalRate,
+		personalRate,
+		employerRate,
+		totalContribution: roundCurrency(totalRate * adjustedMonthlyIncome.total),
+		personalContribution: roundCurrency(personalRate * adjustedMonthlyIncome.personal),
+		employerContribution: roundCurrency(employerRate * adjustedMonthlyIncome.employer),
+	}
+}
+
+function gkvPflegeversicherungRate(age, childrenCount){
+	// Calculate the cost of Pflegeversicherung as a percentage of income
+	if (age > pflegeversicherung.defaultRateMaxAge && childrenCount === 0) {
+		return pflegeversicherung.surchargeRate;
 	}
 	else if(childrenCount < pflegeversicherung.minimumChildCountForDiscount){
-		return pflegeversicherung.defaultTarif;
+		return pflegeversicherung.defaultRate;
 	}
 	else{
-		return pflegeversicherung.defaultTarif - (
+		return pflegeversicherung.defaultRate - (
 			pflegeversicherung.discountPerChild
 			* (
 				Math.min(childrenCount, pflegeversicherung.maximumChildCountForDiscount)
@@ -40,604 +167,506 @@ function calculatePflegeversicherungRate(age, childrenCount){
 	}
 }
 
-function calculateHealthInsuranceForAzubi(monthlyIncome, age, childrenCount, customZusatzbeitrag){
-	const out = {
-		flags: new Set(),
-		tarif: 'azubi',
-	};
+function gkvPflegeversicherung(tariff, monthlyIncome, age, childrenCount){
+	// Calculate the rate and cost of Pflegeversicherung for the employee and the employer
+	const adjustedMonthlyIncome = getAdjustedMonthlyIncome(tariff, monthlyIncome);
 
-	if(monthlyIncome <= healthInsurance.azubiFreibetrag) {
-		out.tarif = 'azubi-free';
-		out.flags.add('azubi-free');
+	const totalRate = gkvPflegeversicherungRate(age, childrenCount);
+	const employerRate = {
+		student: 0,
+		selfPay: 0,
+		selfEmployed: 0,
+		midijob: pflegeversicherung.employerRate,
+		employee: pflegeversicherung.employerRate,
+		azubi: pflegeversicherung.employerRate,
+		azubiFree: totalRate,
+	}[tariff];
+
+	const personalRate = totalRate - employerRate;
+
+	return {
+		totalRate,
+		personalRate,
+		employerRate,
+		totalContribution: roundCurrency(totalRate * adjustedMonthlyIncome.total),
+		personalContribution: roundCurrency(personalRate * adjustedMonthlyIncome.personal),
+		employerContribution: roundCurrency(employerRate * adjustedMonthlyIncome.employer),
 	}
-
-	const adjustedIncome = Math.min(healthInsurance.maxMonthlyIncome, monthlyIncome);
-
-	/***************************************************
-	* Base contribution
-	***************************************************/
-
-	out.baseContribution = {};
-	out.baseContribution.totalRate = healthInsurance.defaultTarif;
-	out.baseContribution.totalContribution = roundCurrency(out.baseContribution.totalRate * adjustedIncome);
-
-	if(adjustedIncome <= healthInsurance.azubiFreibetrag) { // Below this, the employer pays everything
-		out.baseContribution.employerRate = out.baseContribution.totalRate;
-		out.baseContribution.employerContribution = out.baseContribution.totalContribution;
-		out.baseContribution.personalRate = 0;
-		out.baseContribution.personalContribution = 0;
-	}
-	else {
-		out.baseContribution.employerRate = out.baseContribution.totalRate / 2;
-		out.baseContribution.employerContribution = roundCurrency(adjustedIncome * out.baseContribution.employerRate);
-		out.baseContribution.personalRate = out.baseContribution.totalRate - out.baseContribution.employerRate;
-		out.baseContribution.personalContribution = roundCurrency(out.baseContribution.totalContribution - out.baseContribution.employerContribution);
-	}
-
-
-	/***************************************************
-	* Pflegeversicherung
-	***************************************************/
-
-	out.pflegeversicherung = {};
-	out.pflegeversicherung.totalRate = calculatePflegeversicherungRate(age, childrenCount);
-	out.pflegeversicherung.totalContribution = roundCurrency(adjustedIncome * out.pflegeversicherung.totalRate);
-
-	// Personal + employer contributions
-	if(adjustedIncome <= healthInsurance.azubiFreibetrag) { // Below this, the employer pays everything
-		out.pflegeversicherung.employerRate = out.pflegeversicherung.totalRate;
-		out.pflegeversicherung.employerContribution = out.pflegeversicherung.totalContribution;
-		out.pflegeversicherung.personalRate = 0;
-		out.pflegeversicherung.personalContribution = 0;
-	}
-	else{
-		out.pflegeversicherung.employerRate = pflegeversicherung.employerTarif;
-		out.pflegeversicherung.employerContribution = roundCurrency(adjustedIncome * out.pflegeversicherung.employerRate);
-		out.pflegeversicherung.personalRate = out.pflegeversicherung.totalRate - out.pflegeversicherung.employerRate;
-		out.pflegeversicherung.personalContribution = roundCurrency(out.pflegeversicherung.totalContribution - out.pflegeversicherung.employerContribution);
-	}
-
-
-	/***************************************************
-	* Zusatzbeitrag
-	***************************************************/
-
-	out.options = getInsurerOptions(customZusatzbeitrag).reduce((options, [krankenkasseKey, krankenkasse]) => {
-		options[krankenkasseKey] = {
-			zusatzbeitrag: {}
-		};
-
-		options[krankenkasseKey].zusatzbeitrag.totalRate = krankenkasse.zusatzbeitrag;
-		options[krankenkasseKey].zusatzbeitrag.totalContribution = roundCurrency(adjustedIncome * options[krankenkasseKey].zusatzbeitrag.totalRate);
-
-		if(monthlyIncome <= healthInsurance.azubiFreibetrag) {  // Below this amount, the employer pays everything
-			options[krankenkasseKey].zusatzbeitrag.employerRate = options[krankenkasseKey].zusatzbeitrag.totalRate;
-			options[krankenkasseKey].zusatzbeitrag.employerContribution = options[krankenkasseKey].zusatzbeitrag.totalContribution;
-		}
-		else {
-			options[krankenkasseKey].zusatzbeitrag.employerRate = options[krankenkasseKey].zusatzbeitrag.totalRate / 2;
-			options[krankenkasseKey].zusatzbeitrag.employerContribution = roundCurrency(adjustedIncome * options[krankenkasseKey].zusatzbeitrag.employerRate);
-		}
-
-		options[krankenkasseKey].zusatzbeitrag.personalRate = options[krankenkasseKey].zusatzbeitrag.totalRate - options[krankenkasseKey].zusatzbeitrag.employerRate;
-		options[krankenkasseKey].zusatzbeitrag.personalContribution = options[krankenkasseKey].zusatzbeitrag.totalContribution - options[krankenkasseKey].zusatzbeitrag.employerContribution;
-
-		const finalTotal = field => out.baseContribution[field] + out.pflegeversicherung[field] + options[krankenkasseKey].zusatzbeitrag[field];
-		options[krankenkasseKey].total = {
-			totalRate: finalTotal('totalRate'),
-			employerRate: finalTotal('employerRate'),
-			personalRate: finalTotal('personalRate'),
-			totalContribution: roundCurrency(finalTotal('totalContribution')),
-			employerContribution: roundCurrency(finalTotal('employerContribution')),
-			personalContribution: roundCurrency(finalTotal('personalContribution')),
-		}
-
-		return options;
-	}, {});
-
-	return out;
 }
 
-function calculateHealthInsuranceForEmployee(monthlyIncome, age, childrenCount, customZusatzbeitrag){
-	const out = {
-		flags: new Set(),
-		tarif: 'employee',
-	};
+function gkvZusatzbeitrag(zusatzbeitragRate, tariff, monthlyIncome){
+	// Calculate the health insurance Zusatzbeitrag for the employee and the employer
+	const adjustedMonthlyIncome = getAdjustedMonthlyIncome(tariff, monthlyIncome);
 
-	if(monthlyIncome > healthInsurance.minFreiwilligMonthlyIncome){
-		out.flags.add('private');
+	const employerRate = {
+		student: 0,
+		selfPay: 0,
+		selfEmployed: 0,
+		midijob: zusatzbeitragRate / 2,
+		employee: zusatzbeitragRate / 2,
+		azubi: zusatzbeitragRate / 2,
+		azubiFree: zusatzbeitragRate,
+	}[tariff];
+
+	const personalRate = zusatzbeitragRate - employerRate;
+
+	return {
+		totalRate: zusatzbeitragRate,
+		personalRate,
+		employerRate,
+		totalContribution: roundCurrency(zusatzbeitragRate * adjustedMonthlyIncome.total),
+		personalContribution: roundCurrency(personalRate * adjustedMonthlyIncome.personal),
+		employerContribution: roundCurrency(employerRate * adjustedMonthlyIncome.employer),
+	};
+}
+
+function kskOption(monthlyIncome, age, childrenCount){
+	const baseContribution = gkvBaseContribution('employee', monthlyIncome);
+	const pflegeversicherung = gkvPflegeversicherung('employee', monthlyIncome, age, childrenCount);
+	const zusatzbeitrag = gkvZusatzbeitrag(healthInsurance.averageZusatzbeitrag, 'employee', monthlyIncome);
+	return {
+		id: 'ksk', 
+		name: 'Künstlersozialkasse',
+		tariff: 'employee',
+		baseContribution,
+		pflegeversicherung,
+		zusatzbeitrag,
+		total: {
+			totalRate: baseContribution.totalRate + pflegeversicherung.totalRate + zusatzbeitrag.totalRate,
+			employerRate: baseContribution.employerRate + pflegeversicherung.employerRate + zusatzbeitrag.employerRate,
+			personalRate: baseContribution.personalRate + pflegeversicherung.personalRate + zusatzbeitrag.personalRate,
+			totalContribution: roundCurrency(baseContribution.totalContribution + pflegeversicherung.totalContribution + zusatzbeitrag.totalContribution),
+			employerContribution: roundCurrency(baseContribution.employerContribution + pflegeversicherung.employerContribution + zusatzbeitrag.employerContribution),
+			personalContribution: roundCurrency(baseContribution.personalContribution + pflegeversicherung.personalContribution + zusatzbeitrag.personalContribution),
+		}
+	};
+}
+
+function gkvOptions({occupation, monthlyIncome, hoursWorkedPerWeek, age, childrenCount, customZusatzbeitrag}){
+	const tariff = gkvTariff(age, occupation, monthlyIncome, hoursWorkedPerWeek);
+
+	const baseContribution = gkvBaseContribution(tariff, monthlyIncome);
+	const pflegeversicherung = gkvPflegeversicherung(tariff, monthlyIncome, age, childrenCount);
+
+	const krankenkassen = Object.entries(healthInsurance.companies);
+
+	// Add a custom health insurer with a user-defined Zusatzbeitrag
+	if(customZusatzbeitrag){
+		krankenkassen.push(['custom', {
+			name: 'Other health insurer',
+			zusatzbeitrag: customZusatzbeitrag,
+		}]);
 	}
 
-	const adjustedIncome = getBoundedMonthlyIncome(monthlyIncome);
-
-	/***************************************************
-	* Base contribution
-	***************************************************/
-
-	out.baseContribution = {};
-	out.baseContribution.totalRate = healthInsurance.defaultTarif;
-	out.baseContribution.totalContribution = roundCurrency(out.baseContribution.totalRate * adjustedIncome);
-	out.baseContribution.employerRate = out.baseContribution.totalRate / 2;
-	out.baseContribution.employerContribution = roundCurrency(adjustedIncome * out.baseContribution.employerRate);
-	out.baseContribution.personalRate = out.baseContribution.totalRate - out.baseContribution.employerRate;
-	out.baseContribution.personalContribution = roundCurrency(out.baseContribution.totalContribution - out.baseContribution.employerContribution);
-
-
-	/***************************************************
-	* Pflegeversicherung
-	***************************************************/
-
-	out.pflegeversicherung = {};
-	out.pflegeversicherung.totalRate = calculatePflegeversicherungRate(age, childrenCount);
-	out.pflegeversicherung.totalContribution = roundCurrency(adjustedIncome * out.pflegeversicherung.totalRate);
-	out.pflegeversicherung.employerRate = pflegeversicherung.employerTarif;
-	out.pflegeversicherung.employerContribution = roundCurrency(adjustedIncome * out.pflegeversicherung.employerRate);
-	out.pflegeversicherung.personalRate = out.pflegeversicherung.totalRate - out.pflegeversicherung.employerRate;
-	out.pflegeversicherung.personalContribution = roundCurrency(out.pflegeversicherung.totalContribution - out.pflegeversicherung.employerContribution);
-
-
-	/***************************************************
-	* Zusatzbeitrag
-	***************************************************/
-
-	out.options = getInsurerOptions(customZusatzbeitrag).reduce((options, [krankenkasseKey, krankenkasse]) => {
-		options[krankenkasseKey] = {
-			zusatzbeitrag: {}
-		};
-
-		options[krankenkasseKey].zusatzbeitrag.totalRate = krankenkasse.zusatzbeitrag;
-		options[krankenkasseKey].zusatzbeitrag.totalContribution = roundCurrency(adjustedIncome * options[krankenkasseKey].zusatzbeitrag.totalRate);
-
-		options[krankenkasseKey].zusatzbeitrag.employerRate = krankenkasse.zusatzbeitrag / 2;
-		options[krankenkasseKey].zusatzbeitrag.employerContribution = adjustedIncome * options[krankenkasseKey].zusatzbeitrag.employerRate;
-		options[krankenkasseKey].zusatzbeitrag.personalRate = options[krankenkasseKey].zusatzbeitrag.totalRate - options[krankenkasseKey].zusatzbeitrag.employerRate;
-		options[krankenkasseKey].zusatzbeitrag.personalContribution = options[krankenkasseKey].zusatzbeitrag.totalContribution - options[krankenkasseKey].zusatzbeitrag.employerContribution;
-
-		const finalTotal = field => out.baseContribution[field] + out.pflegeversicherung[field] + options[krankenkasseKey].zusatzbeitrag[field];
-		options[krankenkasseKey].total = {
-			totalRate: finalTotal('totalRate'),
-			employerRate: finalTotal('employerRate'),
-			personalRate: finalTotal('personalRate'),
-			totalContribution: roundCurrency(finalTotal('totalContribution')),
-			employerContribution: roundCurrency(finalTotal('employerContribution')),
-			personalContribution: roundCurrency(finalTotal('personalContribution')),
-		}
-
-		return options;
-	}, {});
-
-	return out;
-}
-
-function calculateHealthInsuranceForMidijob(monthlyIncome, age, childrenCount, customZusatzbeitrag){
-	const out = {
-		flags: new Set(['midijob']),
-		tarif: 'midijob',
-	};
-
-	/***************************************************
-	* Monthly income
-	* According to Gleitzone formula: §20 Abs. 2a SGB VI
-	***************************************************/
-
-	const adjustedIncomeEmployer = (
-		healthInsurance.factorF * taxes.maxMinijobIncome
-		+ (
-			(healthInsurance.midijobMaxIncome / (healthInsurance.midijobMaxIncome-taxes.maxMinijobIncome))
-			- (
-				(
-					taxes.maxMinijobIncome
-					/ (healthInsurance.midijobMaxIncome - taxes.maxMinijobIncome)
-				)
-				* healthInsurance.factorF
-			)
-		) * (monthlyIncome - taxes.maxMinijobIncome)
-	);
-
-	const adjustedIncomeEmployee = (
-		(healthInsurance.midijobMaxIncome / (healthInsurance.midijobMaxIncome-taxes.maxMinijobIncome))
-		* (monthlyIncome - taxes.maxMinijobIncome)
-	);
-
-	/***************************************************
-	* Base contribution
-	***************************************************/
-
-	out.baseContribution = {};
-	out.baseContribution.totalRate = healthInsurance.defaultTarif;
-	out.baseContribution.totalContribution = roundCurrency(out.baseContribution.totalRate * adjustedIncomeEmployer);
-
-	out.baseContribution.employerRate = healthInsurance.defaultTarif / 2;
-	out.baseContribution.personalRate = out.baseContribution.totalRate - out.baseContribution.employerRate;
-	out.baseContribution.personalContribution = roundCurrency(adjustedIncomeEmployee * out.baseContribution.personalRate);
-	out.baseContribution.employerContribution = roundCurrency(out.baseContribution.totalContribution - out.baseContribution.personalContribution);
-
-
-	/***************************************************
-	* Pflegeversicherung
-	***************************************************/
-
-	out.pflegeversicherung = {};
-	out.pflegeversicherung.totalRate = calculatePflegeversicherungRate(age, childrenCount);
-	out.pflegeversicherung.totalContribution = roundCurrency(adjustedIncomeEmployer * out.pflegeversicherung.totalRate);
-
-	out.pflegeversicherung.employerRate = pflegeversicherung.employerTarif;
-	out.pflegeversicherung.personalRate = out.pflegeversicherung.totalRate - out.pflegeversicherung.employerRate;
-	out.pflegeversicherung.personalContribution = roundCurrency(
-		(out.pflegeversicherung.totalRate - pflegeversicherung.defaultTarif) * adjustedIncomeEmployer
-		+ out.pflegeversicherung.personalRate * adjustedIncomeEmployee // The childless surcharge is not covered by the employer
-	);
-	out.pflegeversicherung.employerContribution = roundCurrency(out.pflegeversicherung.totalContribution - out.pflegeversicherung.personalContribution);
-
-
-	/***************************************************
-	* Zusatzbeitrag
-	***************************************************/
-
-	out.options = getInsurerOptions(customZusatzbeitrag).reduce((options, [krankenkasseKey, krankenkasse]) => {
-		options[krankenkasseKey] = {
-			zusatzbeitrag: {}
-		};
-		options[krankenkasseKey].zusatzbeitrag.totalContribution = roundCurrency(krankenkasse.zusatzbeitrag * adjustedIncomeEmployer);
-		options[krankenkasseKey].zusatzbeitrag.employerRate = krankenkasse.zusatzbeitrag / 2;
-		options[krankenkasseKey].zusatzbeitrag.personalRate = krankenkasse.zusatzbeitrag / 2;
-		options[krankenkasseKey].zusatzbeitrag.personalContribution = roundCurrency(adjustedIncomeEmployee * options[krankenkasseKey].zusatzbeitrag.personalRate);
-		options[krankenkasseKey].zusatzbeitrag.employerContribution = roundCurrency(options[krankenkasseKey].zusatzbeitrag.totalContribution - options[krankenkasseKey].zusatzbeitrag.personalContribution);
-
-
-		const finalTotal = field => out.baseContribution[field] + out.pflegeversicherung[field] + options[krankenkasseKey].zusatzbeitrag[field];
-		options[krankenkasseKey].total = {
-			totalRate: finalTotal('totalRate'),
-			employerRate: finalTotal('employerRate'),
-			personalRate: finalTotal('personalRate'),
-			totalContribution: roundCurrency(finalTotal('totalContribution')),
-			employerContribution: roundCurrency(finalTotal('employerContribution')),
-			personalContribution: roundCurrency(finalTotal('personalContribution')),
-		}
-
-		return options;
-	}, {});
-
-	return out;
-}
-
-function calculateHealthInsuranceForSelfEmployment(monthlyIncome, age, childrenCount, customZusatzbeitrag){
-	const out = {
-		flags: new Set(['private']),
-		tarif: 'selfEmployed',
-	};
-
-	const adjustedIncome = getBoundedMonthlyIncome(monthlyIncome);
-
-	/***************************************************
-	* Base contribution
-	***************************************************/
-
-	out.baseContribution = {};
-	out.baseContribution.totalRate = healthInsurance.selfPayTarif;
-	out.baseContribution.totalContribution = roundCurrency(out.baseContribution.totalRate * adjustedIncome);
-	out.baseContribution.employerRate = 0;
-	out.baseContribution.employerContribution = 0;
-	out.baseContribution.personalRate = out.baseContribution.totalRate;
-	out.baseContribution.personalContribution = out.baseContribution.totalContribution;
-
-
-	/***************************************************
-	* Pflegeversicherung
-	***************************************************/
-
-	out.pflegeversicherung = {};
-	out.pflegeversicherung.totalRate = calculatePflegeversicherungRate(age, childrenCount);
-	out.pflegeversicherung.totalContribution = roundCurrency(adjustedIncome * out.pflegeversicherung.totalRate);
-	out.pflegeversicherung.employerRate = 0;
-	out.pflegeversicherung.employerContribution = 0;
-	out.pflegeversicherung.personalRate = out.pflegeversicherung.totalRate;
-	out.pflegeversicherung.personalContribution = out.pflegeversicherung.totalContribution;
-
-
-	/***************************************************
-	* Zusatzbeitrag
-	***************************************************/
-
-	out.options = getInsurerOptions(customZusatzbeitrag).reduce((options, [krankenkasseKey, krankenkasse]) => {
-		options[krankenkasseKey] = {
-			zusatzbeitrag: {}
-		};
-
-		options[krankenkasseKey].zusatzbeitrag.totalRate = krankenkasse.zusatzbeitrag;
-		options[krankenkasseKey].zusatzbeitrag.totalContribution = roundCurrency(adjustedIncome * options[krankenkasseKey].zusatzbeitrag.totalRate);
-		options[krankenkasseKey].zusatzbeitrag.employerRate = 0;
-		options[krankenkasseKey].zusatzbeitrag.employerContribution = 0;
-		options[krankenkasseKey].zusatzbeitrag.personalRate = options[krankenkasseKey].zusatzbeitrag.totalRate;
-		options[krankenkasseKey].zusatzbeitrag.personalContribution = options[krankenkasseKey].zusatzbeitrag.totalContribution;
-
-		const finalTotal = field => out.baseContribution[field] + out.pflegeversicherung[field] + options[krankenkasseKey].zusatzbeitrag[field];
-		options[krankenkasseKey].total = {
-			totalRate: finalTotal('totalRate'),
-			employerRate: finalTotal('employerRate'),
-			personalRate: finalTotal('personalRate'),
-			totalContribution: roundCurrency(finalTotal('totalContribution')),
-			employerContribution: roundCurrency(finalTotal('employerContribution')),
-			personalContribution: roundCurrency(finalTotal('personalContribution')),
-		}
-
-		return options;
-	}, {});
-
-	return out;
-}
-
-function calculateHealthInsuranceForSelfPay(monthlyIncome, age, childrenCount, customZusatzbeitrag){
-	const out = {
-		flags: new Set(['private']),
-		tarif: 'selfPay',
-	};
-
-	const adjustedIncome = getBoundedMonthlyIncome(monthlyIncome);
-
-	/***************************************************
-	* Base contribution
-	***************************************************/
-
-	out.baseContribution = {};
-	out.baseContribution.totalRate = healthInsurance.selfPayTarif;  // Rate without Krankengeld
-	out.baseContribution.totalContribution = roundCurrency(out.baseContribution.totalRate * adjustedIncome);
-	out.baseContribution.employerRate = 0;
-	out.baseContribution.employerContribution = 0;
-	out.baseContribution.personalRate = out.baseContribution.totalRate;
-	out.baseContribution.personalContribution = out.baseContribution.totalContribution;
-
-	/***************************************************
-	* Pflegeversicherung
-	***************************************************/
-
-	out.pflegeversicherung = {};
-	out.pflegeversicherung.totalRate = calculatePflegeversicherungRate(age, childrenCount);
-	out.pflegeversicherung.totalContribution = roundCurrency(adjustedIncome * out.pflegeversicherung.totalRate);
-	out.pflegeversicherung.employerRate = 0;
-	out.pflegeversicherung.employerContribution = 0;
-	out.pflegeversicherung.personalRate = out.pflegeversicherung.totalRate;
-	out.pflegeversicherung.personalContribution = out.pflegeversicherung.totalContribution;
-
-
-	/***************************************************
-	* Zusatzbeitrag
-	***************************************************/
-
-	out.options = getInsurerOptions(customZusatzbeitrag).reduce((options, [krankenkasseKey, krankenkasse]) => {
-		options[krankenkasseKey] = {
-			zusatzbeitrag: {}
-		};
-
-		options[krankenkasseKey].zusatzbeitrag.totalRate = krankenkasse.zusatzbeitrag;
-		options[krankenkasseKey].zusatzbeitrag.totalContribution = roundCurrency(adjustedIncome * options[krankenkasseKey].zusatzbeitrag.totalRate);
-		options[krankenkasseKey].zusatzbeitrag.employerRate = 0;
-		options[krankenkasseKey].zusatzbeitrag.employerContribution = 0;
-		options[krankenkasseKey].zusatzbeitrag.personalRate = options[krankenkasseKey].zusatzbeitrag.totalRate;
-		options[krankenkasseKey].zusatzbeitrag.personalContribution = options[krankenkasseKey].zusatzbeitrag.totalContribution;
-
-		const finalTotal = field => out.baseContribution[field] + out.pflegeversicherung[field] + options[krankenkasseKey].zusatzbeitrag[field];
-		options[krankenkasseKey].total = {
-			totalRate: finalTotal('totalRate'),
-			employerRate: finalTotal('employerRate'),
-			personalRate: finalTotal('personalRate'),
-			totalContribution: roundCurrency(finalTotal('totalContribution')),
-			employerContribution: roundCurrency(finalTotal('employerContribution')),
-			personalContribution: roundCurrency(finalTotal('personalContribution')),
-		}
-
-		return options;
-	}, {});
-
-	return out;
-}
-
-function calculateHealthInsuranceForStudent(monthlyIncome, age, childrenCount, customZusatzbeitrag){
-	const out = {
-		flags: new Set(['student', 'private']),
-		tarif: 'student',
-	};
-
-	/***************************************************
-	* Base contribution
-	***************************************************/
-
-	out.baseContribution = {};
-
-	// Students pay a fixed amount: 70% of the normal rate * the bafogBedarfssatz
-	out.baseContribution.totalRate = healthInsurance.studentTarif;
-	out.baseContribution.totalContribution = roundCurrency(out.baseContribution.totalRate * bafogBedarfssatz);
-
-	// Employers do not contribute to student health insurance
-	out.baseContribution.employerRate = 0;
-	out.baseContribution.personalRate = undefined;
-	out.baseContribution.personalContribution = out.baseContribution.totalContribution;
-	out.baseContribution.employerContribution = roundCurrency(out.baseContribution.totalContribution - out.baseContribution.personalContribution);
-
-
-	/***************************************************
-	* Pflegeversicherung
-	***************************************************/
-
-	out.pflegeversicherung = {};
-
-	// Employers do not contribute to a student's Pflegeversicherung
-	out.pflegeversicherung.totalRate = calculatePflegeversicherungRate(age, childrenCount);
-	out.pflegeversicherung.totalContribution = roundCurrency(out.pflegeversicherung.totalRate * bafogBedarfssatz);
-	out.pflegeversicherung.employerRate = 0;
-	out.pflegeversicherung.employerContribution = 0;
-	out.pflegeversicherung.personalRate = out.pflegeversicherung.totalRate - out.pflegeversicherung.employerRate;
-	out.pflegeversicherung.personalContribution = roundCurrency(out.pflegeversicherung.totalContribution - out.pflegeversicherung.employerContribution);
-
-
-	/***************************************************
-	* Zusatzbeitrag
-	***************************************************/
-
-	out.options = getInsurerOptions(customZusatzbeitrag).reduce((options, [krankenkasseKey, krankenkasse]) => {
-		options[krankenkasseKey] = {
-			zusatzbeitrag: {}
-		};
-
-		options[krankenkasseKey].zusatzbeitrag.totalRate = krankenkasse.zusatzbeitrag;
-		options[krankenkasseKey].zusatzbeitrag.totalContribution = roundCurrency(bafogBedarfssatz * options[krankenkasseKey].zusatzbeitrag.totalRate);
-		options[krankenkasseKey].zusatzbeitrag.employerRate = 0;
-		options[krankenkasseKey].zusatzbeitrag.employerContribution = 0;
-		options[krankenkasseKey].zusatzbeitrag.personalRate = options[krankenkasseKey].zusatzbeitrag.totalRate - options[krankenkasseKey].zusatzbeitrag.employerRate;
-		options[krankenkasseKey].zusatzbeitrag.personalContribution = roundCurrency(options[krankenkasseKey].zusatzbeitrag.totalContribution - options[krankenkasseKey].zusatzbeitrag.employerContribution);
-
-		const finalTotal = field => out.baseContribution[field] + out.pflegeversicherung[field] + options[krankenkasseKey].zusatzbeitrag[field];
-		options[krankenkasseKey].total = {
-			totalRate: finalTotal('totalRate'),
-			employerRate: finalTotal('employerRate'),
-			personalRate: finalTotal('personalRate'),
-			totalContribution: roundCurrency(finalTotal('totalContribution')),
-			employerContribution: roundCurrency(finalTotal('employerContribution')),
-			personalContribution: roundCurrency(finalTotal('personalContribution')),
-		}
-
-		return options;
-	}, {});
-
-	return out;
-}
-
-function calculateHealthInsuranceContributions({age, monthlyIncome, occupation, isMarried, childrenCount, customZusatzbeitrag, hoursWorked}) {
-	const isEmployed = occupations.isEmployed(occupation);
-	const isSelfEmployed = occupations.isSelfEmployed(occupation);
-	const isStudent = occupations.isStudent(occupation);
-	const isUnemployed = occupations.isUnemployed(occupation);
-	const isAzubi = occupation === 'azubi';
-
-	/***************************************************
-	* Tarif selection
-	***************************************************/
-	let tarif = null;
-	const flags = new Set();
-
-	if(isStudent) {
-		if(age >= 30) {
-			flags.add('student-30plus');
-			if(isEmployed) {
-				tarif = 'employee';
+	return krankenkassen.map(([krankenkasseKey, krankenkasse]) => {
+		const zusatzbeitrag = gkvZusatzbeitrag(krankenkasse.zusatzbeitrag, tariff, monthlyIncome);
+
+		return {
+			id: krankenkasseKey, 
+			name: krankenkasse.name,
+			tariff,
+			baseContribution,
+			pflegeversicherung,
+			zusatzbeitrag,
+			total: {
+				totalRate: baseContribution.totalRate + pflegeversicherung.totalRate + zusatzbeitrag.totalRate,
+				employerRate: baseContribution.employerRate + pflegeversicherung.employerRate + zusatzbeitrag.employerRate,
+				personalRate: baseContribution.personalRate + pflegeversicherung.personalRate + zusatzbeitrag.personalRate,
+				totalContribution: roundCurrency(baseContribution.totalContribution + pflegeversicherung.totalContribution + zusatzbeitrag.totalContribution),
+				employerContribution: roundCurrency(baseContribution.employerContribution + pflegeversicherung.employerContribution + zusatzbeitrag.employerContribution),
+				personalContribution: roundCurrency(baseContribution.personalContribution + pflegeversicherung.personalContribution + zusatzbeitrag.personalContribution),
 			}
-			else if(isSelfEmployed) {
-				tarif = 'selfEmployed';
-			}
-			else {
-				tarif = 'selfPay';
-			}
-		}
-		else{
-			tarif = 'student';
-		}
+		};
+	});
+}
 
-		// You are earning too much to be considered a student
-		// https://www.haufe.de/personal/haufe-personal-office-platin/student-versicherungsrechtliche-bewertung-einer-selbsts-5-student-oder-selbststaendiger_idesk_PI42323_HI9693887.html
-		hoursWorked = hoursWorked === undefined ? 20 : +hoursWorked;
-		if(hoursWorked <= 20 && monthlyIncome > 0.75*healthInsurance.nebenjobMaxIncome) {
-			tarif = isSelfEmployed ? 'selfEmployed' : 'employee';
-			flags.add('not-werkstudent');
-		}
-		else if(hoursWorked > 20) {
-			tarif = isSelfEmployed ? 'selfEmployed' : 'employee';
-			flags.add('not-werkstudent');
-		}
-	}
-	else if(isSelfEmployed) {
-		tarif = 'selfEmployed';
-	}
-	else if(isUnemployed) {
-		tarif = 'selfPay';
-	}
-	else if(occupation === 'employee') {
-		tarif = 'employee';
-	}
-	else if(isAzubi) {
-		tarif = 'azubi';
-	}
+function canHaveEHIC(isEUCitizen, monthlyIncome){
+	// EHIC is available if you are insured in another EU country
+	// It's invalidated as soon as you have an income, even if it's below the minijob threshold
+	return (
+		isEUCitizen
+		&& monthlyIncome === 0
+	);
+}
 
-	if(tarif == 'employee' && !isAzubi) {
-		// Azubis don't get the midijob tarif
-		// https://www.haufe.de/sozialwesen/versicherungen-beitraege/auszubildende-besonderheiten-bei-den-neuen/besonderheiten-bei-der-beitragsberechnung_240_94670.html
-		if(monthlyIncome <= taxes.maxMinijobIncome) {
-			tarif = 'selfPay';
-			flags.add('minijob');
-		}
-		else if(monthlyIncome <= healthInsurance.midijobMaxIncome) {
-			tarif = 'midijob';
-		}
-	}
+function isMidijob(occupation, monthlyIncome){
+	// No midijob tariff for Azubis
+	// https://www.haufe.de/sozialwesen/versicherungen-beitraege/auszubildende-besonderheiten-bei-den-neuen/besonderheiten-bei-der-beitragsberechnung_240_94670.html
+	return (
+		occupations.isEmployed(occupation)
+		&& occupation !== 'azubi'
+		&& !occupations.isMinijob(occupation, monthlyIncome)
+		&& monthlyIncome <= healthInsurance.maxMidijobIncome
+	);
+}
 
-
-	/***************************************************
-	* Flags
-	***************************************************/
-
-	if (isUnemployed){
-		flags.add('alg-i-buergergeld');
-	}
-
-	if (monthlyIncome === 0 && !isSelfEmployed && !isAzubi) {
-		flags.add('ehic');
-	}
+function _canHaveFamilienversicherung(occupation, monthlyIncome){
+	// The max income you can have before you're disqualified from Familienversicherung
+	// The threshold is different for minijobs - §8 SGB V
+	const maxIncome = occupations.isEmployed(occupation) ? taxes.maxMinijobIncome : healthInsurance.maxFamilienversicherungIncome;
 
 	// Azubis can't use Familienversicherung - krankenkasse-vergleich-direkt.de/ratgeber/krankenversicherung-fuer-auszubildende.html
-	// If the minijob income > familienversicherung income, minijobbers keep their familienversicherung. - §8 SGB V
-	const maxFamilienvericherungIncome = isEmployed ? taxes.maxMinijobIncome : healthInsurance.maxFamilienvericherungIncome;
-	if(monthlyIncome <= maxFamilienvericherungIncome && !isAzubi) {
-		if(isMarried){
-			flags.add('familienversicherung-spouse'); // No age limit
+	return occupation !== 'azubi' && monthlyIncome <= maxIncome;
+}
+
+function canHaveFamilienversicherungFromSpouse(occupation, monthlyIncome, isMarried){
+	// There is no age limit if getting FV from your spouse
+	return isMarried && _canHaveFamilienversicherung(occupation, monthlyIncome);
+}
+
+function canHaveFamilienversicherungFromParents(occupation, monthlyIncome, age){
+	return _canHaveFamilienversicherung(occupation, monthlyIncome) && (
+		age < 23
+		|| (
+			age < 25
+			&& occupations.isStudent(occupation)
+		)
+	);
+}
+
+function isPaidBySocialBenefits(occupation, monthlyIncome){
+	// If income below limit, and receiving social benefits
+	return (
+		occupations.isUnemployed(occupation)
+		&& monthlyIncome <= healthInsurance.maxFamilienversicherungIncome
+	);
+}
+
+function canHavePublicHealthInsurance(occupation, age, isEUCitizen, currentInsurance){
+	if(currentInsurance === 'public' || (isEUCitizen && !currentInsurance)){
+		return true;
+	}
+	else{
+		// Non-EU students over 30 are disqualified, unless they're already on public
+		if(occupations.isStudent(occupation) && age >= 30){
+			return false;
 		}
-		if(age < 23 || (isStudent && age < 25)) {
-			flags.add('familienversicherung-parents');
+		
+		// Non-EU freelancers are disqualified, unless they're already on public
+		// TODO: What about self-employed students?
+		if(occupation === 'selfEmployed'){
+			return false;
+		}
+
+		// Non-EU unemployed are eligible for public unless they already have it
+		if(occupation === 'unemployed'){
+			return false;
+		}
+
+		// After 55 you can't join public, but you can change between public options
+		if(age >= 55){ 
+			return false;
 		}
 	}
 
-	if (isSelfEmployed && (monthlyIncome * 12) >= healthInsurance.kskMinimumIncome) {
-		flags.add('ksk');
+	return true;
+}
+
+function canHavePrivateHealthInsurance(occupation, monthlyIncome, hoursWorkedPerWeek){
+	return (
+	 	(occupations.isEmployed(occupation) && monthlyIncome >= healthInsurance.minFreiwilligMonthlyIncome)
+		|| (occupations.isStudent(occupation) && isWerkstudent(occupation, monthlyIncome, hoursWorkedPerWeek))
+		|| occupations.isSelfEmployed(occupation)
+		|| occupations.isUnemployed(occupation)
+		|| occupations.isMinijob(occupation, monthlyIncome)
+	);
+}
+
+function canHaveExpatHealthInsurance(occupation, monthlyIncome, hoursWorkedPerWeek, currentInsurance, isEUCitizen){
+	// These people CAN have expat health insurance
+	return (
+		canHavePrivateHealthInsurance(occupation, monthlyIncome, hoursWorkedPerWeek)
+		&& !isEUCitizen
+		&& currentInsurance !== 'public'
+		&& currentInsurance !== 'private'
+
+		// You can keep your expat insurance if you have a minijob
+		// Or if you are a Werkstudent
+		// Or if you are a student over 30
+		&& (occupation !== 'employee' || occupations.isMinijob(occupation, monthlyIncome))
+		&& occupation !== 'azubi'
+	);
+}
+
+function needsGapInsurance(isEUCitizen, currentInsurance){
+	// These people need travel/expat insurance to cover them from the day they arrive in Germany to the day their
+	// public health insurance kicks in.
+
+	// EU citizens don't need this because of EHIC, but EU residents do
+	return !isEUCitizen && !currentInsurance;
+}
+
+function canHaveKSK(occupation, monthlyIncome, hoursWorkedPerWeek){
+	// Künstlersozialkasse
+	return (
+		occupations.isSelfEmployed(occupation)
+		&& (monthlyIncome * 12) >= healthInsurance.kskMinimumIncome
+
+		// The KSK only covers a student's health insurance if they work under 20 hours per week
+		&& !(
+			occupations.isStudent(occupation)
+			&& hoursWorkedPerWeek > 20
+		)
+	);
+}
+
+function isWerkstudent(occupation, monthlyIncome, hoursWorkedPerWeek){
+	// A Werkstudent keeps their student insurance even if their income is above the Familienversicherung threshold
+	return (
+		occupations.isStudent(occupation)
+
+		// TODO: Unless it's an internship during studies
+		&& hoursWorkedPerWeek <= 20
+
+		// You can earn too much to be considered a student
+		// https://www.haufe.de/personal/haufe-personal-office-platin/student-versicherungsrechtliche-bewertung-einer-selbsts-5-student-oder-selbststaendiger_idesk_PI42323_HI9693887.html
+		&& monthlyIncome <= 0.75 * healthInsurance.maxNebenjobIncome
+	)
+}
+
+function needsGapInsurance(occupation, currentInsurance){
+	// Immigrants might need expat insurance to cover them from the moment they arrive in Germany
+	// to the moment they get covered by public health insurance.
+	// - Students before the start of their semester
+	// - Employees before they start working
+
+	return !currentInsurance
+}
+
+function getHealthInsuranceOptions({
+	age,
+	childrenCount,
+	currentInsurance,
+	hoursWorkedPerWeek,
+	isEUCitizen,
+	isMarried,
+	monthlyIncome,
+	occupation,
+	sortByPrice,
+	customZusatzbeitrag,
+}){
+	const output = {
+		flags: new Set(),
+		asList: [],  // The order here matters
+	};
+
+
+	/***************************************************
+	* Free options
+	***************************************************/
+
+	output.free = {
+		id: 'free',
+		name: 'Free health insurance',
+		eligible: false,
+		description: '',
+		options: [],
+	};
+
+	if(canHaveFamilienversicherungFromSpouse(occupation, monthlyIncome, isMarried)){
+		output.flags.add('familienversicherung');
+		output.flags.add('familienversicherung-spouse');
+	}
+	if(canHaveFamilienversicherungFromParents(occupation, monthlyIncome, age)){
+		output.flags.add('familienversicherung');
+		output.flags.add('familienversicherung-parents');
+	}
+	if(output.flags.has('familienversicherung')){  // Combined option for both Familienversicherung types
+		output.free.options.push({ id: 'familienversicherung' });
 	}
 
-	if (monthlyIncome >= healthInsurance.maxMonthlyIncome) {
-		flags.add('max-contribution');
+	if(isPaidBySocialBenefits(occupation, monthlyIncome)){
+		output.free.options.push({ id: 'social-benefits' });
+		output.flags.add('social-benefits');
 	}
 
-	if (monthlyIncome <= healthInsurance.minMonthlyIncome && (tarif === 'selfPay' || tarif === 'selfEmployed')) {
-		flags.add('min-contribution');
+	if(canHaveEHIC(isEUCitizen, monthlyIncome)){
+		output.free.options.push({ id: 'ehic' });
+		output.flags.add('ehic');
 	}
 
-	if(tarif == 'employee' && !isAzubi && monthlyIncome <= taxes.maxMinijobIncome) {
-		flags.add('minijob');
-	}
-
-	if (age > pflegeversicherung.defaultTarifMaxAge && childrenCount === 0) {
-		flags.add('pflegeversicherung-surcharge');
-	}
-
-	if (monthlyIncome >= healthInsurance.minFreiwilligMonthlyIncome || isUnemployed || tarif === 'selfPay' || tarif === 'selfEmployed' || tarif === 'minijob' || tarif === 'student') {
-		flags.add('private');
+	if(output.free.options.length){
+		output.free.eligible = true;
+		output.flags.add('free');
 	}
 
 
 	/***************************************************
-	* Contributions calculation
+	* Expat health insurance
 	***************************************************/
 
-	const calcFunction = {
-		'azubi': calculateHealthInsuranceForAzubi,
-		'employee': calculateHealthInsuranceForEmployee,
-		'midijob': calculateHealthInsuranceForMidijob,
-		'selfEmployed': calculateHealthInsuranceForSelfEmployment,
-		'selfPay': calculateHealthInsuranceForSelfPay,
-		'student': calculateHealthInsuranceForStudent,
-	}[tarif];
-	const output = calcFunction(monthlyIncome, age, childrenCount, customZusatzbeitrag);
+	output.expat = {
+		id: 'expat',
+		name: 'Expat health insurance',
+		eligible: false,
+		description: '',
+		options: [],
+	}
+	if(canHaveExpatHealthInsurance(occupation, monthlyIncome, hoursWorkedPerWeek, currentInsurance, isEUCitizen)){
+		output.flags.add('expat');
+		output.expat.eligible = true;
+		output.expat.options = [
+			{id: 'feather-expat', cost: {{ FEATHER_STUDENT_COST }}}, // TODO
+			{id: 'ottonova-expat', cost: {{ OTTONOVA_STUDENT_COST }}},
+		];
+	}
 
-	const insurerOptionsSortedByPrice = Object.values(output.options).sort((a, b) => a.total.personalContribution - b.total.personalContribution);
-	output.options.cheapest = insurerOptionsSortedByPrice[0];
-	output.options.mostExpensive = insurerOptionsSortedByPrice[insurerOptionsSortedByPrice.length - 1];
 
-	flags.forEach(f => output.flags.add(f));
+	/***************************************************
+	* Public health insurance
+	***************************************************/
+
+	output.public = {
+		id: 'public',
+		name: 'Public health insurance',
+		eligible: false,
+		description: '',
+		options: gkvOptions({
+			age,
+			childrenCount,
+			customZusatzbeitrag,
+			hoursWorkedPerWeek,
+			monthlyIncome,
+			occupation,
+		}),
+	}
+
+	if(occupations.isStudent(occupation)){
+		if(age >= 30) {
+			output.flags.add('public-student-over-30');
+		}
+	}
+
+	if(canHavePublicHealthInsurance(occupation, age, isEUCitizen, currentInsurance)){
+		output.public.eligible = true;
+		output.flags.add('public');
+
+		const tariff = gkvTariff(age, occupation, monthlyIncome, hoursWorkedPerWeek);
+		output.flags.add(`public-tariff-${tariff}`);
+
+		if(occupations.isStudent(occupation)){
+			if(!isWerkstudent(occupation, monthlyIncome, hoursWorkedPerWeek)){
+				output.flags.add('public-not-werkstudent');
+			}
+		}
+
+		if(monthlyIncome >= healthInsurance.maxMonthlyIncome) {
+			output.flags.add('public-max-contribution');
+		}
+
+		if((tariff === 'selfPay' || tariff === 'selfEmployed') && monthlyIncome <= healthInsurance.minMonthlyIncome) {
+			output.flags.add('public-min-contribution');
+		}
+
+		if(tariff !== 'student' && occupations.isMinijob(occupation, monthlyIncome)) {
+			output.flags.add('public-minijob');
+		}
+
+		if(output.public.options[0].pflegeversicherung.totalRate === pflegeversicherung.surchargeRate) {
+			output.flags.add('public-pflegeversicherung-surcharge');
+		}
+
+		if(needsGapInsurance(isEUCitizen, currentInsurance)){
+			output.flags.add('public-gap-insurance');
+		}
+	}
+
+	/***************************************************
+	* Private health insurance
+	***************************************************/
+
+	output.private = {
+		id: 'private',
+		name: 'Private health insurance',
+		eligible: false,
+		description: '',
+		options: [
+			{id: 'broker'},
+		],
+	}
+
+	if(canHavePrivateHealthInsurance(occupation, monthlyIncome, hoursWorkedPerWeek)){
+		output.flags.add('private');
+		output.private.eligible = true;
+	}
+
+
+	/***************************************************
+	* Künstlersozialkasse
+	***************************************************/
+
+	output.other = {
+		id: 'other',
+		name: 'Other options',
+		eligible: false,
+		description: '',
+		options: [],
+	};
+
+	if(canHaveKSK(occupation, monthlyIncome, hoursWorkedPerWeek)){
+		output.other.eligible = true;
+		output.other.options.push(kskOption(monthlyIncome, age, childrenCount));
+		output.flags.add('ksk');
+	};
+
+
+	/***************************************************
+	* Recommendations
+	***************************************************/
+
+	if(occupations.isStudent(occupation)){
+		if(output.flags.has('public-student-over-30')){
+			// Public is more expensive for older students
+			// Expat makes more sense. They can switch to public once they start working.
+			output.asList = [output.expat, output.public, output.private];
+		}
+		else{
+			// Public is the best option for students under 30
+			output.asList = [output.public, output.expat, output.private];	
+		}
+	}
+	else if(occupations.isMinijob(occupation, monthlyIncome)){
+		// Minijobbers can still have expat
+		// Private usually refuses them
+		output.asList = [output.public, output.expat, output.private];
+	}
+	else if(occupations.isUnemployed(occupation)){
+		// Expat is cheaper for unemployed people
+		output.asList = [output.expat, output.public, output.private];
+	}
+	else if(occupations.isSelfEmployed(occupation)){
+		if(monthlyIncome * 12 > 60000){
+			// Private makes sense from about €60000 per year
+			output.asList = [output.private, output.public, output.expat];
+		}
+		else if(monthlyIncome * 12 > 30000){
+			// Public makes sense for unstable businesses
+			// Expat makes sense if non-EU
+			output.asList = [output.public, output.private, output.expat];
+		}
+		else{
+			// Expat makes sense for very low incomes
+			output.asList = [output.expat, output.public, output.private];
+		}
+	}
+	else if(output.flags.has('public-max-contribution') && age < 45 && childrenCount <= 2){
+		// Prefer private for high-earning employees, unless they are old
+		output.asList = [output.private, output.public, output.expat];
+	}
+	else{
+		output.asList = [output.public, output.private, output.expat];
+	}
+
+	if(sortByPrice){
+		output.public.options.sort((a, b) => a.total.personalContribution - b.total.personalContribution);
+		output.private.options.sort((a, b) => a.total.personalContribution - b.total.personalContribution);
+		output.expat.options.sort((a, b) => a.cost - b.cost);
+		output.other.options.sort((a, b) => a.cost - b.cost);
+	}
+
+	output.asList.unshift(output.free);
+	output.asList.push(output.other);
+	output.asList = output.asList.filter(o => o.eligible);
 
 	return output;
 }

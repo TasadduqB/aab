@@ -41,7 +41,7 @@ To get a freelance visa, you need...[^18]
 - [ ] **A local economic interest**  
     You must have clients in Germany, or hire German employees.[^71]
 - [ ] **Enough income**  
-    In Berlin, your [gross income](/glossary/Brutto%20income) must be more than your rent + your health insurance + €{{FREELANCE_VISA_MIN_INCOME|cur}} per month.[^53] If you support children or a spouse, you need a higher income.[^79]
+    In Berlin, your [gross income](/glossary/Brutto%20income) must be more than your rent + your [health insurance](/glossary/Krankenversicherung) + €{{FREELANCE_VISA_MIN_INCOME|cur}} per month.[^53] If you support children or a spouse, you need a higher income.[^79]
 - [ ] **Self-employed work**  
     You must be self-employed.[^73] You can't be an employee with social benefits. [Fake self-employment](/glossary/Scheinselbstständigkeit) is not allowed.[^3] If you only have one client, you might not get a freelance visa.
 - [ ] **Permission to do this job**  
@@ -109,10 +109,10 @@ Before you apply for the freelance visa...
 - [ ] **[Find a place to live](/guides/find-a-flat-in-berlin)**  
     It's really hard to find your first apartment. It's much harder for freelancers. Start looking as soon as you can. Your only options might be a [[WG]] or a furnished apartment.[^29]
     - [ ] You must be allowed to [register your address](/glossary/Anmeldung). Your landlord must give you a [tenancy confirmation](/glossary/Wohnungsgeberbestätigung). If you can't get a tenancy confirmation, you might not get a freelance visa.[^1]
-    - [ ] Your rent must be affordable. In Berlin, your income must be more than your rent + your health insurance + €{{FREELANCE_VISA_MIN_INCOME|cur}} per month before taxes.[^53]
+    - [ ] Your rent must be affordable. In Berlin, your income must be more than your rent + your [health insurance](/glossary/Krankenversicherung) + €{{FREELANCE_VISA_MIN_INCOME|cur}} per month before taxes.[^53]
     - [ ] Your apartment must be big enough. You need 9 m^2^ per adult, and 6 m^2^ per child.[^80]
-- [ ] **[Get health insurance](/guides/german-visa-health-insurance#for-a-freelance-visa)**  
-    You need valid [health insurance](/glossary/Krankenversicherung). Many applications are rejected because of invalid health insurance.[^30] [Ask my health insurance broker](/guides/german-health-insurance#insurance-brokers) to help you choose the correct health insurance. Don't choose insurance yourself; it's a really bad idea. Many applications get rejected because people have the wrong health insurance.[^21]
+- [ ] **[Get health insurance](/guides/german-health-insurance/for-freelancers#insurance-for-a-freelance-visa)**  
+    You need valid [health insurance](/glossary/Krankenversicherung). [Ask my insurance expert](/guides/german-health-insurance#insurance-brokers) to help you [choose the correct health insurance](/guides/german-health-insurance/for-freelancers#insurance-for-a-freelance-visa). Don't choose insurance yourself; it's a really bad idea. Many applications get rejected because people have the wrong health insurance.[^21]
 - [ ] **Prepare the [required documents ➞](#required-documents)**  
     This takes a few weeks. Start as soon as you can.
 
@@ -205,12 +205,13 @@ There are two types of self-employed people. They get a different kind of freela
 - [ ] **[Application form](/docs/residence-permit-application-form)** (*Antrag auf Erteilung eines Aufenthaltstitels*)  
     If this is your first residence permit application, fill this form. Download the form [here](/docs/residence-permit-application-form) or [on Berlin.de](https://www.berlin.de/formularverzeichnis/?formular=/labo/zuwanderung/_assets/lea-agen1-antrag_engl_frz_ital-112021.pdf).[^42]
 - [ ] **Proof of health insurance**  
-    You need valid [health insurance](/glossary/Krankenversicherung). Travel insurance is not accepted. [Ask my health insurance broker](/guides/german-health-insurance#insurance-brokers) to help you [choose health insurance](/guides/german-health-insurance).
-    - [ ] **[Health insurance card](/glossary/Gesundheitskarte)**
-    - [ ] or **proof of public health insurance**  
-        Get a *[Mitgliedsbescheinigung nach 175 SGB V](/glossary/Mitgliedsbescheinigung)* from your health insurer or your [health insurance broker](/guides/german-health-insurance#insurance-brokers).
-    - [ ] or **proof of private health insurance**  
-        Bring your insurance contract, a *[[Mitgliedsbescheinigung]]*, and bank statements that show health insurance payments. Get these documents from your health insurer or your [health insurance broker](/guides/german-health-insurance#insurance-brokers).[^6]
+    You need valid [health insurance](/glossary/Krankenversicherung). Travel health insurance is not accepted. [Ask my insurance expert](/guides/german-health-insurance#insurance-brokers) to help you [choose health insurance for your work visa](/guides/german-health-insurance/for-employees#for-a-blue-card-or-work-visa).
+    - [ ] **[Health insurance card](/glossary/Gesundheitskarte)**  
+        Show both sides of the card.
+    - [ ] **proof of [public health insurance](/glossary/gesetzliche%20Krankenversicherung)**  
+        Get a *[Mitgliedsbescheinigung nach § 175 SGB V](/glossary/Mitgliedsbescheinigung)* from your health insurer or your [health insurance broker](/guides/german-health-insurance#insurance-brokers).
+    - [ ] **proof of [private health insurance](/glossary/private%20Krankenversicherung)**  
+        Bring your insurance contract, a *[Mitgliedsbescheinigung nach § 257 SGB V](/glossary/Mitgliedsbescheinigung)*, and bank statements that show health insurance payments. Get these documents from your health insurer or your health insurance broker.[^6]
 - [ ] **Proof of housing**  
     You need a [place to live](/guides/find-a-flat-in-berlin) where you can [register your address](/glossary/Anmeldung). If you apply in Berlin, your home address must be in Berlin.
     - [ ] **Lease**  
@@ -222,7 +223,7 @@ There are two types of self-employed people. They get a different kind of freela
     - [ ] and **proof of rent payments**  
         You must show what you really pay for housing. Print recent bank statements that show rent payments.[^52]
 - [ ] **Bank statements**  
-    It shows how much savings you have.[^74] In Berlin, €3,000 to €5,000 in savings is usually enough.[^28] In other cities, you might need around €10,000.[^22] You don't need a [blocking account](/glossary/Sperrkonto). If you can, use a German bank.[^61] If it's in another currency, convert it to euros.
+    It shows how much savings you have.[^74] In Berlin, €3,000 to €5,000 in savings is usually enough.[^28] In other cities, you might need around €10,000.[^22] You don't need a [blocked account](/glossary/Sperrkonto). If you can, use a German bank.[^61] If it's in another currency, convert it to euros.
 - [ ] **Translations**  
     If your documents are not in German, bring translations. For certificates and official documents, bring [certified translations](/glossary/beglaubigte%20Übersetzung). They *sometimes* accept untranslated documents, but don't take the risk.[^32] Get translations from [Red Tape Translation](/out/red-tape-translation-certified) or [Lingoking](/out/lingoking).
 
@@ -375,8 +376,7 @@ An [immigration lawyer](/guides/english-speaking-lawyers-berlin) or a [relocatio
 [^26]: [make-it-in-germany.com](https://www.make-it-in-germany.com/en/visa-residence/procedure/entry-process)
 [^27]: [make-it-in-germany.com](https://www.make-it-in-germany.com/fileadmin/1_Rebrush_2022/a_Fachkraefte/PDF-Dateien/3_Visum_u_Aufenthalt/Visagrafik_EN/2023_Jan_Erforderliche_Deutschkenntnisse_EN.pdf)
 [^28]: [Facebook](https://www.facebook.com/groups/germanfreelancevisa/posts/1442308979571134/) (2022)
-[^29]: Graham Pugh, [apartment search expert](https://www.berlinrelo.de/) (January 2025)
-[^30]: [Red Tape Translation](https://redtapetranslation.com/7-common-mistakes-at-the-auslanderbehorde/#:~:text=not%20having%20the%20right%20type%20of%20health%20insurance)
+[^29]: [Graham Pugh](https://www.berlinrelo.de/) (January 2025)
 [^31]: [§21 AufenthG](https://www.gesetze-im-internet.de/aufenthg_2004/__21.html), [§18 EStG](https://www.gesetze-im-internet.de/estg/__18.html), [2 K 7356/18](https://www.landesrecht-bw.de/jportal/?quelle=jlink&docid=MWRE190002951&psml=bsbawueprod.psml&max=true&doc.part=L&doc.norm=all#:~:text=der%20begriff%20%E2%80%9Efreiberufliche%20tatigkeit%E2%80%9C%20bestimmt%20sich%20nach%20den%20katalogberufen%20des)
 [^32]: [Red Tape Translation](/out/red-tape-translation) (May 2023), [Touring Artists](https://www.touring-artists.info/en/visa-residence/to-germany-as-non-eu-citizen/appointment-at-the-immigration-office#:~:text=present%20your%20documents%20in%20german)
 [^34]: [Berlin.de](https://www.berlin.de/einwanderung/service/faq/artikel.1021739.php#:~:text=wenn%20sie%20mit%20einem%20visum%20zu%20diesem%20aufenthaltszweck%20eingereist%20sind), Multiple relocation consultants (October 2023)
@@ -407,8 +407,8 @@ An [immigration lawyer](/guides/english-speaking-lawyers-berlin) or a [relocatio
 [^73]: [Fiona Macdonald](https://en.fmr-legal.de/general-8#:~:text=must%20be%20classified%20as%20freelance%20employment)
 [^74]: [Facebook](https://www.facebook.com/groups/germanfreelancevisa/posts/1442308979571134/)
 [^75]: [Facebook](https://www.facebook.com/groups/germanfreelancevisa/permalink/1443377006130998/) (2022)
-[^77]: Immigration lawyer on [Facebook](https://www.facebook.com/groups/germanfreelancevisa/posts/1736457546822941/) (December 2023)
 [^76]: Kathleen Parker, [relocation consultant](/out/red-tape-translation) (March 2024)
+[^77]: Immigration lawyer on [Facebook](https://www.facebook.com/groups/germanfreelancevisa/posts/1736457546822941/) (December 2023)
 [^78]: Aydan Baghirova, [career coach](https://aydanbaghirova.de/) (April 2024)
 [^79]: [VAB 2.3.1.1](/out/vab) (July 2024)
 [^80]: [VAB A2.4](/out/vab) (July 2024)

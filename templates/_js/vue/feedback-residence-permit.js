@@ -265,9 +265,9 @@ Vue.component('feedback-residence-permit', {
 							<a target="_blank" href="/guides/immigration-office#departments">Find your Ausländerbehörde department.</a> Don't choose a random department.
 						</span>
 					</div>
-					<div class="form-group">
+					<div class="form-group optional">
 						<label :for="uid('notes')">Notes and advice</label>
-						<textarea placeholder="" v-model="notes" :id="uid('notes')"></textarea>
+						<textarea placeholder=" " v-model="notes" :id="uid('notes')"></textarea>
 						<span class="input-instructions">Add information about your situation and give advice to other people. Do not ask questions here.</span>
 					</div>
 				</template>
@@ -283,6 +283,7 @@ Vue.component('feedback-residence-permit', {
 			</template>
 			<template v-if="stage === 'finish'">
 				<p><strong>Thank you for your feedback!</strong> This information will help a lot of people.</p>
+				<p>If this tool helped you, consider <a href="{{ site_url }}/donate" target="_blank" title="Donate to All About Berlin">donating €10</a> to support my work.</p>
 			</template>
 			<template v-if="stage === 'error'">
 				<p><strong>An error occured.</strong> If this keeps happening, <a target="_blank" href="/contact">contact me</a>.</p>

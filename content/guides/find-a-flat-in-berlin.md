@@ -52,7 +52,6 @@ Before you [look for apartments](#look-for-apartments), you must...
 - **[HousingAnywhere](/out/housinganywhere)**{{ RECOMMENDED }}  
     This is the most reliable option. The landlords are verified. To avoid scams, the landlord only gets paid after you move in.[^39] They tell you when the *[[Anmeldung]]* is possible. No *[[Schufa]]* needed.[^49] Some apartments have no [deposit](/glossary/Kaution).
 - [Spotahome](/out/spotahome) - Some landlords are verified.[^45] To avoid scams, the landlord only gets paid after you move in.[^46] They tell you when the *[[Anmeldung]]* is possible (under *House Rules*). Some apartments have no [deposit](/glossary/Kaution). You must pay *before* you can read the lease, and it's hard to get your money back.
-- [Hope Apartments](/out/hope-apartments) - They manage the apartments, so there are no scams. 3 to 12 month stays. *[[Anmeldung]]* possible, no *[[Schufa]]* needed. 2 month [deposit](/glossary/Kaution).
 - [Wunderflats](/out/wunderflats) - There are a lot of scams on this platform.[^18] They tell you when the *[[Anmeldung]]* is possible. No *[[Schufa]]* needed.
 - [Smartments](/out/smartments) - *[[Anmeldung]]* possible
 - [Crocodilian](https://crocodilian.de/) - *[[Anmeldung]]* possible[^8]
@@ -333,7 +332,9 @@ The interview for a *[[Zweck-WG]]* is usually shorter. Your roommate wants to sa
 
 ## 5. Apply for the apartment
 
-If you like the apartment, apply for it as soon as you can. Send the [required documents](#required-documents). You can sometimes apply during the viewing.
+If you like the apartment, apply for it as soon as you can. Send the [required documents](#required-documents) to the *[[Hausverwaltung]]*. You can sometimes apply during the viewing.
+
+The *[[Hausverwaltung]]* can take a few days to reply. If you don't get the apartment, they might not answer.
 
 ![Berlin apartment documents](/illustrations/berlin-apartment-documents.png)
 
@@ -524,7 +525,7 @@ A [real estate agent](#real-estate-agents) can help you find an apartment. A *[[
 [^1]: Kevin at [GetTheFlat](https://gettheflat.com/) (March 2024), [Christine Gerkrath](https://www.moveto-berlin.com/en/) (March 2024), [Merkur](https://www.merkur.de/politik/miete-wohnen-wohnung-kaufen-indexmiete-vermieter-mieterbund-mieter-zr-92034058.html#:~:text=wenn%20du%20kein%20premium-abo%20hast%2C%20kannst%20du%20es%20dir%20direkt%20vergessen), [Reddit 1](https://old.reddit.com/r/germany/comments/sb4afp/immoscout_plus_worth_it/), [2](https://old.reddit.com/r/berlin/comments/127s2wb/is_immobilienscout24_safe/), [3](https://old.reddit.com/r/AskAGerman/comments/wwks53/is_it_worth_to_pay_immoscout_24/), [4](https://old.reddit.com/r/Munich/comments/122su9o/tips_for_immoscout24/), [5](https://old.reddit.com/r/germany/comments/11pd4db/in_terms_of_immo_scout24_have_you_ever_gotten_a/jbzxnoe/), [6](https://old.reddit.com/r/germany/comments/14e80yc/immoscout24_mieter_plus/jotqvk6/), [7](https://old.reddit.com/r/Munich/comments/d6e08s/has_anybody_tried_immobilienscout24s/)
 [^2]: [Fiona Macdonald, immigration lawyer](https://twitter.com/aboutberlin/status/1768255234068169213) (March 2024), [Christine Gerkrath, relocation consultant](https://www.moveto-berlin.com/en/) (March 2024)
 [^3]: [immonet.de](https://www.immonet.de/umzug/wissenswertes-rechtliches-mietrecht-kuechenausstattung.html)
-[^4]: Graham Pugh, [apartment search expert](https://www.berlinrelo.de/) (February 2024), [Christine Gerkrath](https://www.moveto-berlin.com/en/) (March 2024)
+[^4]: [Graham Pugh](https://www.berlinrelo.de/) (February 2024), [Christine Gerkrath](https://www.moveto-berlin.com/en/) (March 2024)
 [^5]: [Suat Göydeniz](https://stb-goeydeniz.de/), tax advisor and landlord (March 2024)
 [^6]: [reddit.com/r/berlin](https://old.reddit.com/r/berlin/comments/x7azrj/giving_up_on_wggesucht/), [reddit.com/r/berlin](https://old.reddit.com/r/berlin/comments/pljlpm/finding_wg_room_has_become_a_tinder_game/)
 [^7]: [reddit.com/r/berlin](https://www.reddit.com/r/berlin/comments/o6bfba/room_for_incoming_student/)
@@ -540,12 +541,12 @@ A [real estate agent](#real-estate-agents) can help you find an apartment. A *[[
 [^17]: [Red Tape Translation](https://redtapetranslation.com/whats-a-wbs-and-how-to-get-it/#:~:text=as%20a%20freelance%20artist%2C%20you%20are%20most%20likely%20at%20the%20bottom%20of%20the%20list)
 [^18]: [Reddit](https://old.reddit.com/r/askberliners/comments/1g5vhjt/wunderflats_a_tale_of_fake_landlord_verifications/) (October 2024), [Reddit](https://old.reddit.com/r/berlinsocialclub/comments/1bhays9/wunderflats_scam_my_nightmare_moving_experience/) (March 2024), [Trustpilot](https://www.trustpilot.com/reviews/655d386878ea281557fb0bd6) (November 2023), [Reddit](https://old.reddit.com/r/germany/comments/1b8zaur/wunderflats_a_terrible_apartment_rental_experience/) (March 2024), [Reddit](https://old.reddit.com/r/berlin/comments/11hc9re/wunderflats_question/jaud2cm/) (2023)
 [^19]: [Berlin.de](https://www.berlin.de/willkommenszentrum/wohnen/wohnungssuche/#2), [buendnis-neukoelln.de](https://www.buendnis-neukoelln.de/wp-content/uploads/2023/07/Finding-housing-in-Berlin-a-handbook-for-refugees-V1.2.pdf), [Reddit](https://old.reddit.com/r/berlin/comments/x94o8z/28_tips_for_flathunt_my_flathunt_journey/) (2023)
-[^20]: Graham Pugh, [apartment search expert](https://www.berlinrelo.de/) (February 2024), [Reddit](https://old.reddit.com/r/berlin/comments/1aingxq/to_people_who_like_me_are_not_finding_a_flat_to/kpcm2mp/) (February 2024), [Reddit](https://old.reddit.com/r/berlin/comments/4y13g1/observations_on_the_berlin_housing_situation/#:~:text=%20turn%20down%20any%20mass%20viewings), [Prop.ID](https://www.prop.id/immobilien-glossar/massenbesichtigung)
+[^20]: [Graham Pugh](https://www.berlinrelo.de/) (February 2024), [Reddit](https://old.reddit.com/r/berlin/comments/1aingxq/to_people_who_like_me_are_not_finding_a_flat_to/kpcm2mp/) (February 2024), [Reddit](https://old.reddit.com/r/berlin/comments/4y13g1/observations_on_the_berlin_housing_situation/#:~:text=%20turn%20down%20any%20mass%20viewings), [Prop.ID](https://www.prop.id/immobilien-glossar/massenbesichtigung)
 [^21]: [Jonny Whitlam](https://twitter.com/WhitlamsBerlin/status/1760376902194225601) (February 2024), [Reddit](https://old.reddit.com/r/berlin/comments/x94o8z/28_tips_for_flathunt_my_flathunt_journey/#:~:text=let%20all%20my%20friends%20and%20their%20friends%20know%20that%20i'm%20looking%20for%20an%20apartment.%20) (2023)
 [^22]: [Tagesspiegel](https://www.tagesspiegel.de/berlin/makler-packt-aus-funf-experten-tipps-um-an-eine-wohnung-in-berlin-zu-kommen-11204872.html) (February 2024)
 [^23]: [Reddit](https://old.reddit.com/r/berlin/comments/y4kjgd/are_these_finders_fee_apartment_seekers_annoying/isejkni/) (2023)
-[^24]: [FT](https://www.ft.com/content/83316182-2f25-4006-99e6-b567fd94e5fd) (2023), Graham Pugh, [apartment search expert](https://www.berlinrelo.de/) (2023)
-[^25]: Graham Pugh, [apartment search expert](https://www.berlinrelo.de/) (March 2024)
+[^24]: [FT](https://www.ft.com/content/83316182-2f25-4006-99e6-b567fd94e5fd) (2023), [Graham Pugh](https://www.berlinrelo.de/) (2023)
+[^25]: [Graham Pugh](https://www.berlinrelo.de/) (March 2024)
 [^26]: [Merkur.de](https://www.merkur.de/politik/miete-wohnen-wohnung-kaufen-indexmiete-vermieter-mieterbund-mieter-zr-92034058.html#:~:text=K%C3%B6ln%20%E2%80%93-,20%20minuten,-.%20So%20kurz%20ist), [FT](https://www.ft.com/content/83316182-2f25-4006-99e6-b567fd94e5fd#:~:text=within%20minutes) (2024), [Reddit](https://www.reddit.com/r/berlin/comments/n40smo/comment/gww0wzd/?context=3) (2021), [Reddit](https://www.reddit.com/r/berlin/comments/o6y1a2/comment/h2yuurr/) (2021)
 [^27]: [Reddit](https://www.reddit.com/r/berlin/comments/o6y1a2/comment/h2yuurr/) (2021)
 [^28]: Nerea Lopez (March 2024)
@@ -556,7 +557,7 @@ A [real estate agent](#real-estate-agents) can help you find an apartment. A *[[
 [^33]: [Reddit](https://old.reddit.com/r/wohnen/comments/16f1vya/h%C3%B6llenloch_wohnungssuche_600_anschreiben_50/jzyz59i/) (2023)
 [^34]: [finanzfrage.net](https://www.finanzfrage.net/g/frage/1-drittel-des-nettogehalts-miete-kalt-oder-warm), [immobilien.vr.de](https://immobilien.vr.de/immobilien/immobilie-mieten/wohnung-mieten/wie-viel-miete-kann-ich-mir-leisten.html)
 [^35]: [ImmoScout24](https://www.immobilienscout24.de/wissen/vermieten/so-vermietet-deutschland.html#:~:text=kurz%20vor%20Vertragsschluss.-,kontaktaufnahme%20am%20liebsten%20per%20mail,-Ziemlich%20einig%20sind)
-[^36]: Graham Pugh, [apartment search expert](https://www.berlinrelo.de/) (March 2024)
+[^36]: [Graham Pugh](https://www.berlinrelo.de/) (March 2024)
 [^37]: [Berliner Mieterverein](https://www.berliner-mieterverein.de/recht/infoblaetter/info-98-moeblierungszuschlag-und-moeblierte-vermietung.htm#:~:text=liegen%20mittlerweile%20um-,60%20%25%20hoher,-als%20die%20Mieten) (2023)
 [^38]: [Christine Gerkrath](https://www.moveto-berlin.com/en/) (March 2024), [reddit.com/r/berlin](https://www.reddit.com/r/berlin/comments/8gu51h/freelancer_renting_an_apartment/), [Facebook](https://www.facebook.com/groups/berlinfreelancers/permalink/1433526380061075/)
 [^39]: [HousingAnywhere](https://answers.housinganywhere.com/en/articles/2498908-how-can-i-be-sure-a-listing-is-real-and-protect-myself-from-scammers), [HousingAnywhere](https://housinganywhere.com/pricing/tenants)
@@ -576,4 +577,4 @@ A [real estate agent](#real-estate-agents) can help you find an apartment. A *[[
 [^54]: [Christine Gerkrath](https://www.moveto-berlin.com/en/) (March 2024)
 [^55]: [Christine Gerkrath](https://www.moveto-berlin.com/en/) (March 2024)
 [^56]: Padcha, Thai Embassy in Berlin (March 2024)
-[^57]: Graham Pugh, [apartment search expert](https://www.berlinrelo.de/) (April 2024)
+[^57]: [Graham Pugh](https://www.berlinrelo.de/) (April 2024)

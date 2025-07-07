@@ -27,34 +27,24 @@
 		</article>
 
 		{% with pageType='guide' %}
-			{% include "_blocks/donationPrompt.html" %}
+			{% include "_blocks/footerDonationPrompt.html" %}
 		{% endwith %}
-		<aside class="section no-print" aria-label="Affiliate links notice" data-nosnippet>
-			<p>
-				<strong>This guide might contain affiliate links.</strong> When you click those links and buy something, I make a little money. This allows me to work on this website full time.
-			</p>
-		</aside>
+
 		{% if related_collections %}
-			<aside id="related" class="section no-print" aria-label="Collections that include this guide">
+			<aside id="related" class="section no-print" aria-label="Collections that include this guide" data-nosnippet>
 				<h2>Related guides</h2>
 				{% with collections=related_collections, currentEntry=entry %}
 					{% include "_blocks/collections.html" %}
 				{% endwith %}
 			</aside>
 		{% endif %}
+
+		{% include "_blocks/affiliateNotice.html" %}
 	</main>
-	
-	<div class="sidebar no-print" aria-hidden="true">
-		{% with entry=entry, showScrollToTop=true, showRelatedEntriesLink=related_collections|length %}
-			{% include '_blocks/tableOfContents.html' %}
-		{% endwith %}
-		{% block postSidebar %}
-			<div class="donate">
-				Did this website help you? Consider <a href="{{ site_url }}/donate" target="_blank" title="Donate to All About Berlin">donating 10 €</a> to support my work.
-			</div>
-		{% endblock %}
-	</div>
-	{% include "_js/sidebar.js" %}
+
+	{% with entry=entry, showRelatedEntriesLink=related_collections|length %}
+		{% include "_blocks/sidebar.html" %}
+	{% endwith %}
 {% endblock %}
 
 {% block postFooter %}

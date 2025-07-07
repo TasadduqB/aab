@@ -1,12 +1,14 @@
 ---
 Title: What is German expat insurance?
-German_term: Auslandskrankenversicherung
+German_term: Gästeversicherung
 English_term: Expat health insurance
 Description: A type of short-term health insurance that is useful when applying for a German residence permit.
 Date_created: 2020-02-21
 Related_guides:
     guides/german-health-insurance.md
-    guides/german-visa-health-insurance.md
+    guides/german-health-insurance/for-a-visa-application.md
+    guides/german-health-insurance/for-students.md
+    guides/german-health-insurance/for-freelancers.md
     tools/health-insurance-calculator.md
 ---
 
@@ -14,6 +16,10 @@ Expat health insurance or incoming health insurance is a temporary health insura
 
 **[How to choose German health insurance ➞](/guides/german-health-insurance#expat-health-insurance)**
 
-You can get expat health insurance from a [health insurance broker](/guides/german-health-insurance#insurance-brokers), or directly from [Feather](/out/feather-expats) and [Ottonova](/out/ottonova-expats).
+You can get expat health insurance from...
 
-**[List of expat insurance options ➞](/guides/german-visa-health-insurance#expat-health-insurance-options)**
+- A [health insurance broker](/guides/german-health-insurance#insurance-brokers) {{RECOMMENDED}}
+- [Feather](/out/feather-expats)
+- [Ottonova](/out/ottonova-expats).
+
+**[List of expat insurance options ➞](/guides/german-health-insurance/for-a-visa-application#expat-health-insurance-options)**

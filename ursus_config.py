@@ -2,6 +2,7 @@ from datetime import datetime
 from decimal import Decimal
 from extensions.functions import glossary_groups, fail_on, or_join, patched_slugify, build_wikilinks_url, random_id, \
     to_currency
+from logtail import LogtailHandler
 from markupsafe import Markup
 from pathlib import Path
 from ursus.config import config
@@ -15,24 +16,24 @@ ctx = {}
 # TAXES
 # ==============================================================================
 
-# German minimum wage (€/h)
-ctx['MINIMUM_WAGE'] = fail_on('2025-07-01', Decimal('12.82'))
+# German minimum wage (€/h) - https://www.bmas.de/DE/Arbeit/Arbeitsrecht/Mindestlohn/mindestlohn.html
+ctx['MINIMUM_WAGE'] = fail_on('2025-12-01', Decimal('12.82'))
 
 ctx["MEDIAN_INCOME_BERLIN"] = fail_on('2025-12-31', 47784)  # 2023
 ctx["MEDIAN_INCOME_GERMANY"] = fail_on('2025-12-31', 45552)  # 2023
 
 # Minimum allowance for au pairs (€/mth)
-ctx["AU_PAIR_MIN_ALLOWANCE"] = fail_on('2025-07-01', 280)
+ctx["AU_PAIR_MIN_ALLOWANCE"] = fail_on('2025-12-01', 280)
 
 # Maximum income used to calculate pension contributions (€/y)
 ctx['BEITRAGSBEMESSUNGSGRENZE'] = fail_on('2025-12-31', 8050 * 12)  # § SGB 6 Anlage 2 [BBGRV]
 
 ctx["GRUNDFREIBETRAG"] = fail_on('2025-12-31', 12096)  # § 32a EstG [GFB]
-ctx["INCOME_TAX_TARIF_2_MAX_INCOME"] = fail_on('2025-12-31', 17430)  # § 32a EstG [UPTAB24]
-ctx["INCOME_TAX_TARIF_3_MAX_INCOME"] = fail_on('2025-12-31', 68430)  # § 32a EstG [UPTAB24]
-ctx["INCOME_TAX_TARIF_4_MAX_INCOME"] = fail_on('2025-12-31', 277825)  # § 32a EstG [UPTAB24]
+ctx["INCOME_TAX_BRACKET_2_MAX_INCOME"] = fail_on('2025-12-31', 17430)  # § 32a EstG [UPTAB24]
+ctx["INCOME_TAX_BRACKET_3_MAX_INCOME"] = fail_on('2025-12-31', 68430)  # § 32a EstG [UPTAB24]
+ctx["INCOME_TAX_BRACKET_4_MAX_INCOME"] = fail_on('2025-12-31', 277825)  # § 32a EstG [UPTAB24]
 
-# Upper bound (€/y) of income tax tarif zones for tax classes 5 and 6
+# Upper bound (€/y) of income tax tariff zones for tax classes 5 and 6
 ctx["INCOME_TAX_CLASS_56_LIMIT_1"] = fail_on('2025-12-31', 13785)  # § 39b Abs. 2 Satz 7 EstG [W1STKL5]
 ctx["INCOME_TAX_CLASS_56_LIMIT_2"] = fail_on('2025-12-31', 34240)  # § 39b Abs. 2 Satz 7 EstG [W2STKL5]
 ctx["INCOME_TAX_CLASS_56_LIMIT_3"] = fail_on('2025-12-31', 222260)  # § 39b Abs. 2 Satz 7 EstG [W3STKL5]
@@ -158,15 +159,17 @@ ctx["GKV_ZUSATZBEITRAG_TK"] = fail_on('2025-12-31', Decimal('2.45'))
 # https://www.ottonova.de/v/private-krankenversicherung/angestellte
 # https://www.ottonova.de/v/private-krankenversicherung/studenten
 # https://www.ottonova.de/v/private-krankenversicherung/selbststaendige
-ctx["OTTONOVA_SELFEMPLOYED_COST"] = fail_on('2025-12-01', 552)  # Premium economy
-ctx["OTTONOVA_STUDENT_COST"] = fail_on('2025-12-01', 111)  # Study smart
 ctx["OTTONOVA_EMPLOYEE_COST"] = fail_on('2025-12-01', 263)  # Premium economy
+ctx["OTTONOVA_STUDENT_COST"] = fail_on('2025-12-01', 111)  # Study smart
+ctx["OTTONOVA_SELFEMPLOYED_COST"] = fail_on('2025-12-01', 552)  # Premium economy
+
+ctx["FEATHER_STUDENT_COST"] = fail_on('2025-12-01', 72)
 
 # Maximum daily Krankengeld
 ctx['GKV_KRANKENGELD_DAILY_LIMIT'] = (ctx['GKV_MAX_INCOME'] * Decimal('0.7') / 360).normalize()  # § 47 SGB V
 
 # BAFöG Bedarfssatz (€/y)
-ctx['BAFOG_BEDARFSSATZ'] = fail_on('2025-07-01', 380 + 475)  # §13 BAföG Abs 1.2 + 2.2
+ctx['BAFOG_BEDARFSSATZ'] = fail_on('2025-12-01', 380 + 475)  # §13 BAföG Abs 1.2 + 2.2
 
 # Pflegeversicherung (%) - §55 Abs. 1 SGB XI
 ctx['PFLEGEVERSICHERUNG_BASE_RATE'] = fail_on('2025-12-31', Decimal('3.6'))
@@ -195,7 +198,7 @@ ctx["FUNDSBACK_FEE"] = Decimal('9.405')  # %
 ctx["FUNDSBACK_MIN_FEE"] = Decimal('854.05')  # €
 ctx["FUNDSBACK_MAX_FEE"] = Decimal('2754.05')  # €
 ctx["GERMANYPENSIONREFUND_FEE"] = Decimal('9.75')  # %
-ctx["PENSIONREFUNDGERMANY_FEE"] = Decimal('9.3')  # %
+ctx["PENSIONREFUNDGERMANY_FEE"] = Decimal('10')  # %
 ctx["PENSIONREFUNDGERMANY_MAX_FEE"] = 2800  # €
 
 # Maximum income from employment to stay a member of the KSK (€/y)
@@ -251,7 +254,7 @@ ctx["GKV_MIN_COST_EMPLOYEE"] = round(ctx['GKV_MIN_INCOME'] * ctx["GKV_MIN_RATE_E
 ctx["GKV_MAX_COST_EMPLOYEE"] = round(ctx['GKV_MAX_INCOME'] / 12 * ctx["GKV_MAX_RATE_EMPLOYEE"] / 100, -1)
 
 
-# Contribution (€/mth) for self-pay tarif without right to Krankengeld
+# Contribution (€/mth) for self-pay tariff without right to Krankengeld
 ctx['GKV_MIN_COST_SELF_PAY'] = round(
     ctx['GKV_MIN_INCOME'] * ctx['GKV_MIN_RATE_SELF_PAY'] / 100,
     -1
@@ -366,7 +369,7 @@ ctx["HUNDESTEUER_MORE_DOGS"] = 180  # §4 HuStG BE, (€/y)
 ctx["KSK_MIN_INCOME"] = fail_on('2025-12-31', 3900)  # (€/y) - §3 Abs. 1 KSVG
 ctx["ORDNUNGSAMT_DANGEROUS_DOG_FEE"] = 30  # service.berlin.de/dienstleistung/326263
 ctx["RUNDFUNKBEITRAG_FEE"] = Decimal('18.36')
-ctx["SCHUFA_REPORT_FEE"] = fail_on('2025-07-01', Decimal('29.95'))  # TODO: Not watched
+ctx["SCHUFA_REPORT_FEE"] = fail_on('2025-12-01', Decimal('29.95'))  # TODO: Not watched
 ctx["VEHICLE_UMMELDUNG_FEE"] = Decimal('10.80')  # service.berlin.de/dienstleistung/120658
 
 
@@ -430,6 +433,8 @@ config.linters = [
     # 'extensions.linters.places.PlacesLinter',
     # 'ursus.linters.markdown.MarkdownExternalLinksLinter',
     # 'extensions.linters.redirects.RedirectsLinter',
+    'extensions.linters.currency.CurrencyLinter',
+    'extensions.linters.currency.JinjaCurrencyLinter',
     'extensions.linters.footnotes.CitationNeededLinter',
     'extensions.linters.footnotes.FootnoteLocationLinter',
     'extensions.linters.footnotes.QuestionMarkLinter',
@@ -546,7 +551,6 @@ config.lunr_indexes = {
 
 log_handlers = [logging.StreamHandler(), ]
 if os.environ.get('BETTERSTACK_SOURCE_TOKEN'):
-    from logtail import LogtailHandler
     log_handlers.append(LogtailHandler(source_token=os.environ['BETTERSTACK_SOURCE_TOKEN']))
 
 config.logging = {

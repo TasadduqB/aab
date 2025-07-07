@@ -1,32 +1,43 @@
 {% extends "_layout.html" %}
 {% set metatitle = entry.title %}
 {% set metadescription = entry.description %}
+{% set related_entries = entry.related_guides|default([]) %}
 
 {% block postHead %}
 	{{ super() }}
 	<link rel="index" href="{{ site_url }}/tools">
 {% endblock %}
 
-{% block content %}
-	<h1>{{ entry.title }}</h1>
-	{% include "_blocks/postMeta.html" %}
-	{% with entry=entry %}
-		<div class="article-body">
-			{{ entry.body|render|safe }}
-		</div>
-	{% endwith %}
-{% endblock %}
+{% block main %}
+	<main aria-label="Main page">
+		{% block precontent %}{% endblock %}
+		<article class="section">
+			<h1>{{ entry.title }}</h1>
+			{% include "_blocks/postMeta.html" %}
+			<div class="article-body">
+				{{ entry.body|render|safe }}
+			</div>
+		</article>
 
+		{% with pageType='document' %}
+			{% include "_blocks/footerDonationPrompt.html" %}
+		{% endwith %}
 
-{% block postcontent %}
-	{% with pageType='tool' %}
-		{% include "_blocks/donationPrompt.html" %}
+		{% if related_entries %}
+			<aside class="section no-print" id="related" aria-labelledby="h-using-this-term" data-nosnippet>
+				<h2 id="h-using-this-term">Related guides</h2>
+				{% with entries=related_entries, showDateUpdated=true %}
+					{% include "_blocks/entryPreviews.html" %}
+				{% endwith %}
+			</aside>
+		{% endif %}
+
+		{% include "_blocks/affiliateNotice.html" %}
+	</main>
+
+	{% with entry=entry, showRelatedEntriesLink=related_entries|length %}
+		{% include "_blocks/sidebar.html" %}
 	{% endwith %}
-	<aside class="section no-print" data-nosnippet>
-		<p>
-			<strong>This page might contain affiliate links.</strong> When you click those links and buy something, I make a little money. This allows me to work on this website full time.
-		</p>
-	</aside>
 {% endblock %}
 
 {% block postFooter %}
